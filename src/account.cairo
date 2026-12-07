@@ -15,12 +15,18 @@
 //! `initialize_leaf`
 //!   (or the `execute_after_upgrade` hook) in the same transaction.
 //!
+//! - SNIP-9 v2 outside execution (`execute_from_outside_v2`): a relayer or paymaster submits a
+//! batch the account signed with a transaction leaf over the SNIP-12 hash; the leaf is burned and
+//! the
+//!   delay rules apply as for `__execute__`.
+//!
 //! Signature layout: [leaf, sig_0 .. sig_65, path_0 .. path_(h-1)].
 
 #[starknet::contract(account)]
 pub mod LeafAccount {
+    use core::hash::{HashStateExTrait, HashStateTrait};
     use core::num::traits::Zero;
-    use core::poseidon::poseidon_hash_span;
+    use core::poseidon::{PoseidonTrait, poseidon_hash_span};
     use starknet::account::Call;
     use starknet::storage::{
         Map, StorageMapReadAccess, StorageMapWriteAccess, StoragePointerReadAccess,
@@ -32,9 +38,9 @@ pub mod LeafAccount {
         get_contract_address, get_tx_info,
     };
     use crate::interface::{
-        IDeclarer, IDeployable, ILeafAccount, ILeafInit, ISRC5, ISRC5_ID, ISRC6, ISRC6_ID,
-        PENDING_CANCELLED, PENDING_EXECUTED, PENDING_NONE, PENDING_QUEUED, Pending, SignerInfo,
-        VALIDATED,
+        ANY_CALLER, IDeclarer, IDeployable, ILeafAccount, ILeafInit, IOutsideHash, ISRC5, ISRC5_ID,
+        ISRC6, ISRC6_ID, ISRC9_V2, ISRC9_V2_ID, OutsideExecution, PENDING_CANCELLED,
+        PENDING_EXECUTED, PENDING_NONE, PENDING_QUEUED, Pending, SignerInfo, VALIDATED,
     };
     use crate::wots::{LEN, MAX_EPOCH, MAX_HEIGHT, MIN_HEIGHT, pow2, valid_pub_seed, verify};
 
@@ -60,6 +66,7 @@ pub mod LeafAccount {
         leaf_pending_ready: Map<u64, u64>,
         leaf_pending_state: Map<u64, u8>,
         leaf_pending_count: u64,
+        leaf_outside_nonce: Map<felt252, bool>,
     }
 
     #[event]
@@ -184,7 +191,45 @@ pub mod LeafAccount {
     #[abi(embed_v0)]
     impl SRC5Impl of ISRC5<ContractState> {
         fn supports_interface(self: @ContractState, interface_id: felt252) -> bool {
-            interface_id == ISRC6_ID || interface_id == ISRC5_ID
+            interface_id == ISRC6_ID || interface_id == ISRC5_ID || interface_id == ISRC9_V2_ID
+        }
+    }
+
+    #[abi(embed_v0)]
+    impl SRC9Impl of ISRC9_V2<ContractState> {
+        fn execute_from_outside_v2(
+            ref self: ContractState, outside_execution: OutsideExecution, signature: Span<felt252>,
+        ) -> Array<Span<felt252>> {
+            let oe = outside_execution;
+            let caller: felt252 = oe.caller.into();
+            if caller != ANY_CALLER {
+                assert(get_caller_address() == oe.caller, 'Leaf: invalid outside caller');
+            }
+            let now = get_block_timestamp();
+            assert(oe.execute_after < now, 'Leaf: now <= execute_after');
+            assert(now < oe.execute_before, 'Leaf: now >= execute_before');
+            assert(!self.leaf_outside_nonce.read(oe.nonce), 'Leaf: duplicated nonce');
+            self.leaf_outside_nonce.write(oe.nonce, true);
+            let hash = outside_hash(@oe, get_contract_address(), get_tx_info().unbox().chain_id);
+            self._check_and_burn(signature, hash);
+            if self._needs_delay(oe.calls) {
+                self._queue(oe.calls);
+                return array![];
+            }
+            execute_calls(oe.calls)
+        }
+
+        fn is_valid_outside_execution_nonce(self: @ContractState, nonce: felt252) -> bool {
+            !self.leaf_outside_nonce.read(nonce)
+        }
+    }
+
+    #[abi(embed_v0)]
+    impl OutsideHashImpl of IOutsideHash<ContractState> {
+        fn outside_execution_hash(
+            self: @ContractState, outside_execution: OutsideExecution,
+        ) -> felt252 {
+            outside_hash(@outside_execution, get_contract_address(), get_tx_info().unbox().chain_id)
         }
     }
 
@@ -358,13 +403,20 @@ pub mod LeafAccount {
 
         fn execute_after_upgrade(ref self: ContractState, data: Array<felt252>) -> Array<felt252> {
             self._only_self();
-            let d = data.span();
-            assert(d.len() == 5, 'Leaf: bad init data');
-            let height: u32 = (*d.at(1)).try_into().expect('Leaf: bad height');
-            let guardian: ContractAddress = (*d.at(3)).try_into().expect('Leaf: bad guardian');
-            let delay: u64 = (*d.at(4)).try_into().expect('Leaf: bad delay');
-            self._init(*d.at(0), height, *d.at(2), guardian, delay);
+            self._init_from(data.span());
             array![]
+        }
+
+        fn perform_upgrade(
+            ref self: ContractState, new_implementation: ClassHash, data: Span<felt252>,
+        ) {
+            self._only_self();
+            assert(new_implementation.is_non_zero(), 'Leaf: zero class hash');
+            replace_class_syscall(new_implementation).unwrap_syscall();
+            self.emit(Upgraded { class_hash: new_implementation });
+            if data.len() != 0 {
+                self._init_from(data);
+            }
         }
     }
 
@@ -389,6 +441,15 @@ pub mod LeafAccount {
             self.emit(DelaySet { delay });
         }
 
+        /// Initialise from [root, height, pub_seed, guardian, delay].
+        fn _init_from(ref self: ContractState, d: Span<felt252>) {
+            assert(d.len() == 5, 'Leaf: bad init data');
+            let height: u32 = (*d.at(1)).try_into().expect('Leaf: bad height');
+            let guardian: ContractAddress = (*d.at(3)).try_into().expect('Leaf: bad guardian');
+            let delay: u64 = (*d.at(4)).try_into().expect('Leaf: bad delay');
+            self._init(*d.at(0), height, *d.at(2), guardian, delay);
+        }
+
         fn _set_signer(
             ref self: ContractState, root: felt252, height: u32, pub_seed: felt252, epoch: u32,
         ) {
@@ -411,7 +472,13 @@ pub mod LeafAccount {
         /// Check the transaction signature and burn its leaf (and every unused leaf below it).
         fn _validate_tx(ref self: ContractState) -> felt252 {
             let info = get_tx_info().unbox();
-            let sig = info.signature;
+            self._check_and_burn(info.signature, info.transaction_hash);
+            VALIDATED
+        }
+
+        /// Check a transaction-leaf signature over `hash` and burn the leaf (and every unused leaf
+        /// below it). Used by transactions and by outside executions alike.
+        fn _check_and_burn(ref self: ContractState, sig: Span<felt252>, hash: felt252) {
             let height = self.leaf_height.read();
             assert(sig.len() == 1 + LEN + height, 'Leaf: bad signature length');
             let leaf: u32 = (*sig.at(0)).try_into().expect('Leaf: bad leaf');
@@ -420,7 +487,7 @@ pub mod LeafAccount {
             assert(
                 verify(
                     sig.slice(1, LEN),
-                    info.transaction_hash,
+                    hash,
                     leaf,
                     sig.slice(1 + LEN, height),
                     self.leaf_root.read(),
@@ -430,7 +497,6 @@ pub mod LeafAccount {
                 'Leaf: invalid signature',
             );
             self.leaf_next.write(leaf + 1);
-            VALIDATED
         }
 
         fn _needs_delay(self: @ContractState, calls: Span<Call>) -> bool {
@@ -513,6 +579,59 @@ pub mod LeafAccount {
         let mut data: Array<felt252> = array![];
         calls.serialize(ref data);
         poseidon_hash_span(data.span())
+    }
+
+    // SNIP-12 revision 1 type hashes (sn_keccak of the type strings in SNIP-9 v2 and SNIP-12).
+    // "StarknetDomain"("name":"shortstring","version":"shortstring","chainId":"shortstring","revision":"shortstring")
+    pub const STARKNET_DOMAIN_TYPE_HASH: felt252 =
+        0x1ff2f602e42168014d405a94f75e8a93d640751d71d16311266e140d8b0a210;
+    // "OutsideExecution"("Caller":"ContractAddress","Nonce":"felt","Execute After":"u128",
+    // "Execute Before":"u128","Calls":"Call*")"Call"("To":"ContractAddress","Selector":"selector",
+    // "Calldata":"felt*")
+    pub const OUTSIDE_EXECUTION_TYPE_HASH: felt252 =
+        0x312b56c05a7965066ddbda31c016d8d05afc305071c0ca3cdc2192c3c2f1f0f;
+    // "Call"("To":"ContractAddress","Selector":"selector","Calldata":"felt*")
+    pub const CALL_TYPE_HASH: felt252 =
+        0x3635c7f2a7ba93844c0d064e18e487f35ab90f7c39d00f186a781fc3f0c2ca9;
+
+    /// SNIP-12 (revision 1) message hash of an outside execution, domain
+    /// { name: 'Account.execute_from_outside', version: 2, chainId, revision: 1 }.
+    pub fn outside_hash(
+        oe: @OutsideExecution, account: ContractAddress, chain_id: felt252,
+    ) -> felt252 {
+        let domain = PoseidonTrait::new()
+            .update_with(STARKNET_DOMAIN_TYPE_HASH)
+            .update_with('Account.execute_from_outside')
+            .update_with(2)
+            .update_with(chain_id)
+            .update_with(1)
+            .finalize();
+        let mut hashed_calls: Array<felt252> = array![];
+        for call in *oe.calls {
+            hashed_calls
+                .append(
+                    PoseidonTrait::new()
+                        .update_with(CALL_TYPE_HASH)
+                        .update_with(*call.to)
+                        .update_with(*call.selector)
+                        .update_with(poseidon_hash_span(*call.calldata))
+                        .finalize(),
+                );
+        }
+        let message = PoseidonTrait::new()
+            .update_with(OUTSIDE_EXECUTION_TYPE_HASH)
+            .update_with(*oe.caller)
+            .update_with(*oe.nonce)
+            .update_with(*oe.execute_after)
+            .update_with(*oe.execute_before)
+            .update_with(poseidon_hash_span(hashed_calls.span()))
+            .finalize();
+        PoseidonTrait::new()
+            .update_with('StarkNet Message')
+            .update_with(domain)
+            .update_with(account)
+            .update_with(message)
+            .finalize()
     }
 
     fn execute_calls(calls: Span<Call>) -> Array<Span<felt252>> {
