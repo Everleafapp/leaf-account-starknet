@@ -1,0 +1,80 @@
+{
+  "what": "SNIP-9 v2 outside execution on a local starknet-devnet",
+  "date": "2026-12-07",
+  "devnet_rpc_spec": "0.10.2",
+  "leaf_account_class": "0x5573a45cb9ab9f024fd89a4609752290ef67e8a8b2d421b57ec267cf2c78",
+  "tree_height": 6,
+  "leaves_used_before_last_tx": {
+    "root": "2858754186204914394732945698773572181853544742413383041252024973196939950740",
+    "pubSeed": "17336900355651761051984027072358345158207181678299096",
+    "height": 6,
+    "epoch": 0,
+    "nextLeaf": 7,
+    "txLeaves": 60
+  },
+  "relayed_transfer_l2_gas": 5508880,
+  "checks": [
+    {
+      "name": "relayed transfer (any caller)",
+      "expected": "succeeds",
+      "result": "succeeds",
+      "pass": true,
+      "l2_gas": 5508880
+    },
+    {
+      "name": "leaf account paid the amount and no fee",
+      "expected": "succeeds",
+      "result": "succeeds",
+      "pass": true
+    },
+    {
+      "name": "replay of the same request",
+      "expected": "refused",
+      "result": "refused",
+      "pass": true,
+      "reason": "Leaf: duplicated nonce"
+    },
+    {
+      "name": "request for another caller",
+      "expected": "refused",
+      "result": "refused",
+      "pass": true,
+      "reason": "Leaf: invalid outside caller"
+    },
+    {
+      "name": "the same request from its named caller",
+      "expected": "succeeds",
+      "result": "succeeds",
+      "pass": true,
+      "l2_gas": 5468880
+    },
+    {
+      "name": "expired request",
+      "expected": "refused",
+      "result": "refused",
+      "pass": true,
+      "reason": "Leaf: now >= execute_before"
+    },
+    {
+      "name": "calls changed after signing",
+      "expected": "refused",
+      "result": "refused",
+      "pass": true,
+      "reason": "Leaf: invalid signature"
+    },
+    {
+      "name": "starknet.js getOutsideTransaction + executeFromOutside",
+      "expected": "succeeds",
+      "result": "succeeds",
+      "pass": true,
+      "l2_gas": 5588880
+    },
+    {
+      "name": "account's own transaction after outside executions",
+      "expected": "succeeds",
+      "result": "succeeds",
+      "pass": true
+    }
+  ],
+  "all_pass": true
+}
