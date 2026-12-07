@@ -6,6 +6,11 @@ pub const ISRC6_ID: felt252 = 0x2ceccef7f994940b3962a6c67e0ba4fcd37df7d131417c60
 /// SNIP-5 (SRC5) interface id.
 pub const ISRC5_ID: felt252 = 0x3f918d17e5ee77373b56385708f855659a07f75997f365cf87748628532a055;
 
+/// SNIP-9 (SRC9) outside execution, version 2, interface id.
+pub const ISRC9_V2_ID: felt252 = 0x1d1144bb2138366ff28d8e9ab57456b1d332ac42196230c3a602003c89872;
+/// `OutsideExecution.caller` value that lets any caller submit the outside execution.
+pub const ANY_CALLER: felt252 = 'ANY_CALLER';
+
 /// What `__validate__` and `is_valid_signature` return for a valid signature.
 pub const VALIDATED: felt252 = 'VALID';
 
@@ -115,4 +120,42 @@ pub trait ILeafInit<TState> {
     /// The hook an upgrading account calls on its new class (data = [root, height, pub_seed,
     /// guardian, delay]).
     fn execute_after_upgrade(ref self: TState, data: Array<felt252>) -> Array<felt252>;
+    /// The hook newer Argent accounts (0.4 and later) library-call on the new class from their
+    /// `upgrade(new_implementation, data)`: it replaces the class and, when `data` is
+    /// [root, height, pub_seed, guardian, delay], sets the leaf signer in the same call.
+    fn perform_upgrade(ref self: TState, new_implementation: ClassHash, data: Span<felt252>);
+}
+
+/// SNIP-9 v2 outside execution: a batch of calls the account signed, submitted by someone else
+/// (a relayer or paymaster) who pays the fee.
+#[derive(Copy, Drop, Serde, Debug)]
+pub struct OutsideExecution {
+    /// Who may submit it, or `'ANY_CALLER'`.
+    pub caller: ContractAddress,
+    /// Any unused value; each nonce works once.
+    pub nonce: felt252,
+    /// Valid only when `execute_after < block timestamp < execute_before`.
+    pub execute_after: u64,
+    pub execute_before: u64,
+    pub calls: Span<Call>,
+}
+
+/// SNIP-9 version 2.
+#[starknet::interface]
+pub trait ISRC9_V2<TState> {
+    /// Runs `outside_execution.calls` from this account after checking the caller, the time
+    /// window, the nonce and a leaf signature over the SNIP-12 (revision 1) hash. The leaf is a
+    /// transaction leaf and is burned like one. With a delay set, a batch that would need the
+    /// delay is queued instead of executed, exactly as in `__execute__`.
+    fn execute_from_outside_v2(
+        ref self: TState, outside_execution: OutsideExecution, signature: Span<felt252>,
+    ) -> Array<Span<felt252>>;
+    fn is_valid_outside_execution_nonce(self: @TState, nonce: felt252) -> bool;
+}
+
+/// Helper view for signers: the SNIP-12 revision-1 message hash of an outside execution for this
+/// account on the current chain (what the leaf signs).
+#[starknet::interface]
+pub trait IOutsideHash<TState> {
+    fn outside_execution_hash(self: @TState, outside_execution: OutsideExecution) -> felt252;
 }
