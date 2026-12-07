@@ -151,3 +151,24 @@ fn checksum_blocks_forward_forgery() {
     let forged: felt252 = 0x222222222222222222222222222222222222222222222222222222222222222;
     assert!(!verify(sig.span(), forged, 0, path.span(), root(@t), PUB_SEED, 0));
 }
+
+#[test]
+fn rejects_public_seed_of_176_bits_or_more() {
+    let t = build(SEED, PUB_SEED, 0, 4);
+    let sig = wots_sign(@t, 1, 0x99);
+    let path = auth_path(@t, 1);
+    let big: felt252 = 0x10000000000000000000000000000000000000000000; // 2^176
+    assert!(!verify(sig.span(), 0x99, 1, path.span(), root(@t), big, 0));
+    assert!(!verify(sig.span(), 0x99, 1, path.span(), root(@t), PUB_SEED, 0x1000000));
+}
+
+#[test]
+fn chain_step_is_starknet_poseidon_hash() {
+    // One chain step is poseidon_hash(x, tweak) = hades_permutation(x, tweak, 2).0
+    let base = leaf_account::wots::tweak(PUB_SEED, 0, 3, 5, 7, 0);
+    let expected = core::poseidon::poseidon_hash_span(array![0x1234, base + 2].span());
+    // poseidon_hash_span of two elements pads with 1 and is not the two-to-one hash; check against Hades directly.
+    let (h, _, _) = core::poseidon::hades_permutation(0x1234, base + 2, 2);
+    assert_eq!(leaf_account::wots::chain(0x1234, 2, 1, base), h);
+    assert_ne!(h, expected);
+}

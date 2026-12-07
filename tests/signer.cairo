@@ -2,7 +2,7 @@
 //! [leaf, sig_0 .. sig_65, path_0 .. path_(h-1)]. The real signer (with its own key derivation) is in `signer/`.
 
 use core::poseidon::poseidon_hash_span;
-use leaf_account::wots::{ADRS_CHAIN, LEN, W, adrs, chain, compress_leaf, digits, pow2, tree_node};
+use leaf_account::wots::{ADRS_CHAIN, LEN, W, chain, compress_leaf, digits, pow2, tree_node, tweak};
 
 #[derive(Drop, Clone)]
 pub struct TestTree {
@@ -21,8 +21,8 @@ fn secret(seed: felt252, epoch: u32, leaf: u32, i: u32) -> felt252 {
 pub fn leaf_pk(seed: felt252, pub_seed: felt252, epoch: u32, leaf: u32) -> felt252 {
     let mut pks: Array<felt252> = array![];
     for i in 0..LEN {
-        let base = adrs(ADRS_CHAIN, epoch, leaf, i, 0);
-        pks.append(chain(secret(seed, epoch, leaf, i), 0, W - 1, pub_seed, base));
+        let base = tweak(pub_seed, ADRS_CHAIN, epoch, leaf, i, 0);
+        pks.append(chain(secret(seed, epoch, leaf, i), 0, W - 1, base));
     }
     compress_leaf(pks.span(), pub_seed, epoch, leaf)
 }
@@ -71,8 +71,8 @@ pub fn wots_sign(t: @TestTree, leaf: u32, digest: felt252) -> Array<felt252> {
     let mut out: Array<felt252> = array![];
     let mut i: u32 = 0;
     for d in digits(digest) {
-        let base = adrs(ADRS_CHAIN, *t.epoch, leaf, i, 0);
-        out.append(chain(secret(*t.seed, *t.epoch, leaf, i), 0, d, *t.pub_seed, base));
+        let base = tweak(*t.pub_seed, ADRS_CHAIN, *t.epoch, leaf, i, 0);
+        out.append(chain(secret(*t.seed, *t.epoch, leaf, i), 0, d, base));
         i += 1;
     }
     out

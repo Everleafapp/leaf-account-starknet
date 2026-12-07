@@ -1,20 +1,24 @@
 //! Leaf WOTS+ over Poseidon: hash-based one-time signatures and the Merkle tree of one-time keys that a leaf
 //! account stores as its signer. Only the verifier lives on-chain; keys and signing are off-chain (see `signer/`).
 //!
-//! Parameters (fixed): Starknet's Poseidon hash, felt252 values, w = 16. A felt252 digest (a transaction hash) is
-//! signed as 63 base-16 digits, high digit first, plus 3 checksum digits: 66 hash chains of 15 steps.
+//! Parameters (fixed): Starknet's Poseidon, felt252 values, w = 16. A felt252 digest (a transaction hash) is signed
+//! as 63 base-16 digits, high digit first, plus 3 checksum digits: 66 hash chains of 15 steps.
 //!
-//! Every hash is tweaked with the account's public seed and a one-felt address:
+//! Every hash takes a tweak: the account's 176-bit public seed and a 72-bit address in one felt,
 //!
-//!   adrs = type * 2^128 + epoch * 2^96 + a * 2^64 + b * 2^32 + c
+//!   tweak = pubSeed * 2^72 + type * 2^68 + epoch * 2^44 + a * 2^20 + b * 2^8 + c
 //!     type 0  chain step   a = leaf, b = chain (0..65), c = step (0..14)
-//!     type 1  leaf         a = leaf                       data = the 66 chain ends
+//!     type 1  leaf         a = leaf
 //!     type 2  tree node    a = node index at its height, b = height (1..h)
 //!
-//!   H(pubSeed, adrs, data...) = poseidon_hash_span([pubSeed, adrs, data...])
+//!   chain step  x' = poseidon_hash(x, tweak)                    one Hades permutation
+//!   leaf        poseidon_hash_span([tweak, pk_0, ..., pk_65])
+//!   node        poseidon_hash_span([tweak, left, right])
+//!
+//! poseidon_hash(x, y) is Starknet's two-to-one Poseidon, hades_permutation(x, y, 2).0.
 
 use core::hash::HashStateTrait;
-use core::poseidon::PoseidonTrait;
+use core::poseidon::{PoseidonTrait, hades_permutation};
 
 /// Winternitz parameter: digits are base 16, chains have 15 steps.
 pub const W: u32 = 16;
@@ -31,15 +35,26 @@ pub const MAX_HEIGHT: u32 = 20;
 pub const ADRS_CHAIN: felt252 = 0;
 pub const ADRS_LEAF: felt252 = 1;
 pub const ADRS_NODE: felt252 = 2;
+/// Public seeds are below 2^176 and epochs below 2^24, so a tweak always fits in a felt.
+pub const PUB_SEED_BITS: u32 = 176;
+pub const MAX_EPOCH: u32 = 0xffffff;
 
-const SHIFT_32: felt252 = 0x100000000;
-const SHIFT_64: felt252 = 0x10000000000000000;
-const SHIFT_96: felt252 = 0x1000000000000000000000000;
-const SHIFT_128: felt252 = 0x100000000000000000000000000000000;
+const SHIFT_8: felt252 = 0x100;
+const SHIFT_20: felt252 = 0x100000;
+const SHIFT_44: felt252 = 0x100000000000;
+const SHIFT_68: felt252 = 0x100000000000000000;
+const SHIFT_72: felt252 = 0x1000000000000000000;
+const PUB_SEED_BOUND: u256 = 0x10000000000000000000000000000000000000000000; // 2^176
 
-/// The address felt of one hash call.
-pub fn adrs(t: felt252, epoch: u32, a: u32, b: u32, c: u32) -> felt252 {
-    t * SHIFT_128 + epoch.into() * SHIFT_96 + a.into() * SHIFT_64 + b.into() * SHIFT_32 + c.into()
+/// True if `pub_seed` is a valid public seed (below 2^176).
+pub fn valid_pub_seed(pub_seed: felt252) -> bool {
+    let v: u256 = pub_seed.into();
+    v < PUB_SEED_BOUND
+}
+
+/// The tweak of one hash call. Callers keep a < 2^24, b < 2^12, c < 2^8 (the verifier's own ranges do).
+pub fn tweak(pub_seed: felt252, t: felt252, epoch: u32, a: u32, b: u32, c: u32) -> felt252 {
+    pub_seed * SHIFT_72 + t * SHIFT_68 + epoch.into() * SHIFT_44 + a.into() * SHIFT_20 + b.into() * SHIFT_8 + c.into()
 }
 
 /// The 66 digits a digest is signed as: 63 message digits, most significant first, then the 3 digits of
@@ -76,13 +91,14 @@ pub fn digits(digest: felt252) -> Array<u32> {
     out
 }
 
-/// Walk one chain from step `start` for `steps` steps. `base` is adrs(ADRS_CHAIN, epoch, leaf, chain, 0).
-pub fn chain(x: felt252, start: u32, steps: u32, pub_seed: felt252, base: felt252) -> felt252 {
+/// Walk one chain from step `start` for `steps` steps. `base` is tweak(pub_seed, ADRS_CHAIN, epoch, leaf, chain, 0).
+pub fn chain(x: felt252, start: u32, steps: u32, base: felt252) -> felt252 {
     let mut v = x;
     let mut s = start;
     let end = start + steps;
     while s != end {
-        v = PoseidonTrait::new().update(pub_seed).update(base + s.into()).update(v).finalize();
+        let (r, _, _) = hades_permutation(v, base + s.into(), 2);
+        v = r;
         s += 1;
     }
     v
@@ -90,7 +106,7 @@ pub fn chain(x: felt252, start: u32, steps: u32, pub_seed: felt252, base: felt25
 
 /// Compress the 66 chain ends of a one-time key into its leaf.
 pub fn compress_leaf(pks: Span<felt252>, pub_seed: felt252, epoch: u32, leaf: u32) -> felt252 {
-    let mut st = PoseidonTrait::new().update(pub_seed).update(adrs(ADRS_LEAF, epoch, leaf, 0, 0));
+    let mut st = PoseidonTrait::new().update(tweak(pub_seed, ADRS_LEAF, epoch, leaf, 0, 0));
     for pk in pks {
         st = st.update(*pk);
     }
@@ -99,23 +115,18 @@ pub fn compress_leaf(pks: Span<felt252>, pub_seed: felt252, epoch: u32, leaf: u3
 
 /// One tree node from its two children. `height` is the node's height (1..h), `index` its index at that height.
 pub fn tree_node(left: felt252, right: felt252, pub_seed: felt252, epoch: u32, height: u32, index: u32) -> felt252 {
-    PoseidonTrait::new()
-        .update(pub_seed)
-        .update(adrs(ADRS_NODE, epoch, index, height, 0))
-        .update(left)
-        .update(right)
-        .finalize()
+    PoseidonTrait::new().update(tweak(pub_seed, ADRS_NODE, epoch, index, height, 0)).update(left).update(right).finalize()
 }
 
 /// The leaf a signature recovers for `digest`. Equals the signer's leaf only for a valid signature; a wrong
 /// signature yields another value, it never panics. `sig` must hold LEN values (checked by the caller).
 pub fn leaf_from_signature(sig: Span<felt252>, digest: felt252, pub_seed: felt252, epoch: u32, leaf: u32) -> felt252 {
     let ds = digits(digest);
-    let mut st = PoseidonTrait::new().update(pub_seed).update(adrs(ADRS_LEAF, epoch, leaf, 0, 0));
+    let mut st = PoseidonTrait::new().update(tweak(pub_seed, ADRS_LEAF, epoch, leaf, 0, 0));
     let mut i: u32 = 0;
     for d in ds {
-        let base = adrs(ADRS_CHAIN, epoch, leaf, i, 0);
-        st = st.update(chain(*sig.at(i), d, W - 1 - d, pub_seed, base));
+        let base = tweak(pub_seed, ADRS_CHAIN, epoch, leaf, i, 0);
+        st = st.update(chain(*sig.at(i), d, W - 1 - d, base));
         i += 1;
     }
     st.finalize()
@@ -141,7 +152,8 @@ pub fn root_from_path(leaf_hash: felt252, leaf: u32, path: Span<felt252>, pub_se
 }
 
 /// True if `sig` (LEN chain values) and `path` sign `digest` with `leaf` of the tree with this root. Returns false
-/// for wrong lengths, a leaf outside the tree, or a wrong signature; never panics on bad input.
+/// for wrong lengths, a leaf outside the tree, a public seed or epoch out of range, or a wrong signature; never
+/// panics on bad input.
 pub fn verify(
     sig: Span<felt252>,
     digest: felt252,
@@ -158,7 +170,7 @@ pub fn verify(
     if height < MIN_HEIGHT || height > MAX_HEIGHT {
         return false;
     }
-    if leaf >= pow2(height) {
+    if leaf >= pow2(height) || epoch > MAX_EPOCH || !valid_pub_seed(pub_seed) {
         return false;
     }
     let lf = leaf_from_signature(sig, digest, pub_seed, epoch, leaf);
