@@ -1,0 +1,52 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  cairo:
+    name: cairo (scarb + snforge)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: software-mansion/setup-scarb@v1
+        with:
+          scarb-version: "2.22.0"
+      - uses: foundry-rs/setup-snfoundry@v4
+        with:
+          starknet-foundry-version: "0.64.1"
+      - run: scarb fmt --check
+      - run: scarb build
+      - run: snforge test
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+      - name: vectors are up to date
+        run: |
+          cd signer && npm ci && npm run vectors && cd ..
+          scarb fmt && git diff --exit-code -- tests/test_vectors.cairo
+
+  signer:
+    name: signer (node ${{ matrix.node }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        node: ["22", "24"]
+    defaults:
+      run:
+        working-directory: signer
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+          cache: npm
+          cache-dependency-path: signer/package-lock.json
+      - run: npm ci
+      - run: npm run build
+      - run: npm test
