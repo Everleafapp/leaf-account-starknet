@@ -27,10 +27,28 @@ await oldAccount.execute(calls);   // signed by the old key, one last time
 
 `tests/test_upgrade.cairo` runs this with a test account that has `upgrade(class_hash)` (OpenZeppelin style).
 
-- Accounts with an `execute_after_upgrade(data)` hook after `upgrade` (the pattern Argent accounts use) can pass
-  `[root, height, pub_seed, guardian, delay]` as that data; LeafAccount implements the hook. **This path is tested
-  only with our own test account, not with a deployed Argent or Braavos class.** Read your wallet's upgrade code, and
-  try it on Sepolia first.
+### Real Argent and Braavos classes
+
+Each wallet's own upgrade entry point works; the calls differ:
+
+| Wallet class (mainnet class hash) | Calls the account sends to itself | Hook LeafAccount runs |
+| --- | --- | --- |
+| Argent 0.3.1 (`0x29927c8a…`) | `upgrade(LEAF_CLASS, [root, height, pub_seed, guardian, delay])` | `execute_after_upgrade(data)` |
+| Argent 0.4.0 (`0x36078334…`), 0.5.0 (`0x73414441…`) | `upgrade(LEAF_CLASS, [root, height, pub_seed, guardian, delay])` | `perform_upgrade(new_implementation, data)` |
+| Braavos 1.0.0 (`0x816dd029…`) | `upgrade(LEAF_CLASS)`, then `initialize_leaf(root, height, pub_seed, guardian, delay)` | none (the second call) |
+
+Argent 0.4 and later library-call `perform_upgrade` on the new class instead of `execute_after_upgrade`; LeafAccount
+implements both. Both are accepted only from the account itself.
+
+`signer/scripts/fork-migrate.ts` runs these on a **fork of Starknet mainnet** (starknet-devnet 0.12.0
+`--fork-network`): it looks for recent live accounts of each class, impersonates each one for the upgrade call
+(devnet skips `__validate__` for impersonated accounts; the upgrade itself runs the wallet's real code), then stops
+impersonating and sends a STRK transfer signed by the new leaf signer. On 2026-12-07 (fork head 19,150,020) all four
+classes moved in place: the class became LeafAccount, the signer root matched, the leaf-signed transfer succeeded and
+an old two-felt signature was refused (`runs/fork-migrate-2026-12-07.json`; no addresses recorded). This proves the
+calls fit those classes; it is not a substitute for trying your own account on Sepolia first, and wallets may ship
+newer classes.
+
 - Old storage is left in place. LeafAccount's storage names all start with `leaf_`, so they do not collide with the
   old account's variables.
 - The old public key stays visible in the chain's history. What changes is that it no longer controls the account.
