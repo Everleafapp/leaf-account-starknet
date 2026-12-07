@@ -253,7 +253,8 @@ fn deploy_refuses_a_zero_root_or_bad_height() {
         Result::Ok(_) => panic!("deployed with height 21"),
         Result::Err(e) => assert_eq!(*e.at(0), 'Leaf: bad height'),
     }
-    match c.deploy(@array![1, 4, 0x10000000000000000000000000000000000000000000, 0, 0]) {
+    let two_176: u256 = core::num::traits::Pow::pow(2_u256, 176);
+    match c.deploy(@array![1, 4, two_176.try_into().unwrap(), 0, 0]) {
         Result::Ok(_) => panic!("deployed with a 176-bit public seed"),
         Result::Err(e) => assert_eq!(*e.at(0), 'Leaf: bad public seed'),
     }

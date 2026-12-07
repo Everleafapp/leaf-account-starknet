@@ -157,8 +157,11 @@ fn rejects_public_seed_of_176_bits_or_more() {
     let t = build(SEED, PUB_SEED, 0, 4);
     let sig = wots_sign(@t, 1, 0x99);
     let path = auth_path(@t, 1);
-    let big: felt252 = 0x10000000000000000000000000000000000000000000; // 2^176
+    let two_176: u256 = core::num::traits::Pow::pow(2_u256, 176);
+    let big: felt252 = two_176.try_into().unwrap();
     assert!(!verify(sig.span(), 0x99, 1, path.span(), root(@t), big, 0));
+    assert!(leaf_account::wots::valid_pub_seed(big - 1));
+    assert!(!leaf_account::wots::valid_pub_seed(big));
     assert!(!verify(sig.span(), 0x99, 1, path.span(), root(@t), PUB_SEED, 0x1000000));
 }
 

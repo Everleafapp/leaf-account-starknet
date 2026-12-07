@@ -44,12 +44,12 @@ const SHIFT_20: felt252 = 0x100000;
 const SHIFT_44: felt252 = 0x100000000000;
 const SHIFT_68: felt252 = 0x100000000000000000;
 const SHIFT_72: felt252 = 0x1000000000000000000;
-const PUB_SEED_BOUND: u256 = 0x10000000000000000000000000000000000000000000; // 2^176
 
 /// True if `pub_seed` is a valid public seed (below 2^176).
 pub fn valid_pub_seed(pub_seed: felt252) -> bool {
+    // 176 = 128 + 48: the high 128 bits must be below 2^48.
     let v: u256 = pub_seed.into();
-    v < PUB_SEED_BOUND
+    v.high < 0x1000000000000
 }
 
 /// The tweak of one hash call. Callers keep a < 2^24, b < 2^12, c < 2^8 (the verifier's own ranges do).
