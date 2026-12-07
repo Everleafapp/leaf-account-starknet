@@ -3,6 +3,7 @@
  *
  * Signature layout (what the account reads): [leaf, sig_0 .. sig_65, path_0 .. path_(h-1)].
  */
+import { isOutsideExecution } from "./outside.js";
 import { Signer, typedData, type Signature, type TypedData } from "starknet";
 import { chainSecrets, seedFelt } from "./keys.js";
 import type { LeafKind, LeafLedger } from "./ledger.js";
@@ -60,8 +61,14 @@ export class LeafStarknetSigner extends Signer {
     return "0x" + this.keys.root.toString(16);
   }
 
+  /**
+   * SNIP-12 messages take message leaves, except SNIP-9 outside executions (starknet.js
+   * `Account.getOutsideTransaction`, paymasters): the account runs those as transactions and checks a transaction
+   * leaf, so they take one.
+   */
   override async signMessage(data: TypedData, accountAddress: string): Promise<Signature> {
-    return hex(this.keys.sign(typedData.getMessageHash(data, accountAddress), "msg"));
+    const kind = isOutsideExecution(data) ? "tx" : "msg";
+    return hex(this.keys.sign(typedData.getMessageHash(data, accountAddress), kind));
   }
 
   protected override async signRaw(msgHash: string): Promise<Signature> {
