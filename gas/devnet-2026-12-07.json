@@ -1,15 +1,15 @@
 {
-  "measured_at": "2026-12-07T07:04:02.805Z",
+  "measured_at": "2026-12-07T21:29:22.785Z",
   "rpc_spec": "0.10.2",
-  "devnet": "0.12.0",
-  "leaf_class_hash": "0x24aedd3639b51c417ee76a8c8bb9ed817a100077e7fa3642631420da3f43d8f",
+  "devnet": null,
+  "leaf_class_hash": "0x5573a45cb9ab9f024fd89a4609752290ef67e8a8b2d421b57ec267cf2c78",
   "mainnet_prices": {
-    "block": 19120296,
-    "timestamp": 1796627038,
-    "l2_gas_price_fri": "14914538845",
-    "l1_data_gas_price_fri": "23050827520",
-    "l1_gas_price_fri": "28425916654325",
-    "strk_usd": 0.058969
+    "block": 19150889,
+    "timestamp": 1796678957,
+    "l2_gas_price_fri": "17304848503",
+    "l1_data_gas_price_fri": "40606323805",
+    "l1_gas_price_fri": "33598805143806",
+    "strk_usd": 0.050775
   },
   "rows": [
     {
@@ -20,9 +20,9 @@
       "l1_data_gas": 192,
       "l1_gas": 0,
       "devnet_fee_fri": "1447232000000000",
-      "tx": "0x7b6b79031fa1140b4ff0866ce8250919451d547453fe48ab2cf17699e068a3a",
-      "mainnet_fee_strk": 0.02158636004915264,
-      "mainnet_fee_usd": 0.001272926065738482
+      "tx": "0x305eefcbb47885e09b7bb0bfd094486d4622907bdf25ff419d3a5735abfba1e",
+      "mainnet_fee_strk": 0.02504860439195168,
+      "mainnet_fee_usd": 0.0012718428880013467
     },
     {
       "name": "ECDSA account (devnet default): STRK transfer",
@@ -32,9 +32,9 @@
       "l1_data_gas": 192,
       "l1_gas": 0,
       "devnet_fee_fri": "1447232000000000",
-      "tx": "0x35a0004d3149fb25d50d4525a93a40b5a8d31004182866c3951e47d6f384ea0",
-      "mainnet_fee_strk": 0.02158636004915264,
-      "mainnet_fee_usd": 0.001272926065738482
+      "tx": "0x3602326fbb8cad49705f895969e486c5554ee09fee19e3aa56a68af4ed148a4",
+      "mainnet_fee_strk": 0.02504860439195168,
+      "mainnet_fee_usd": 0.0012718428880013467
     },
     {
       "name": "ECDSA account (devnet default): STRK transfer",
@@ -44,9 +44,9 @@
       "l1_data_gas": 192,
       "l1_gas": 0,
       "devnet_fee_fri": "1447232000000000",
-      "tx": "0x7f38d5915592f45e0a2b1b1ffa894934fe9a0e6fef685ce0cd15fff8e2c9f80",
-      "mainnet_fee_strk": 0.02158636004915264,
-      "mainnet_fee_usd": 0.001272926065738482
+      "tx": "0x28332cbc418ebbd6d7166ac7a73abd6d45bdd0ab65d8bb4cba695add29c353e",
+      "mainnet_fee_strk": 0.02504860439195168,
+      "mainnet_fee_usd": 0.0012718428880013467
     },
     {
       "name": "ECDSA account (devnet default): STRK transfer",
@@ -56,9 +56,9 @@
       "l1_data_gas": 192,
       "l1_gas": 0,
       "devnet_fee_fri": "1447232000000000",
-      "tx": "0x2239d497ea1231bce930cd6a2f642336a445613abba3fd247323ce8ab342902",
-      "mainnet_fee_strk": 0.02158636004915264,
-      "mainnet_fee_usd": 0.001272926065738482
+      "tx": "0x7709f327734893dde0fcf88ceadd3bc5410c3621cbc26c11c386a14d33dc258",
+      "mainnet_fee_strk": 0.02504860439195168,
+      "mainnet_fee_usd": 0.0012718428880013467
     },
     {
       "name": "ECDSA account (devnet default): STRK transfer",
@@ -68,9 +68,9 @@
       "l1_data_gas": 192,
       "l1_gas": 0,
       "devnet_fee_fri": "1447232000000000",
-      "tx": "0x2a9dc1e26aac022b789c37e066c1efd57c678893c0981efae624a5a2c992622",
-      "mainnet_fee_strk": 0.02158636004915264,
-      "mainnet_fee_usd": 0.001272926065738482
+      "tx": "0x36de98022fa67aed773289751c31ec4b66b1638888394cca972b6dae152df72",
+      "mainnet_fee_strk": 0.02504860439195168,
+      "mainnet_fee_usd": 0.0012718428880013467
     },
     {
       "name": "ECDSA account (devnet default): STRK transfer",
@@ -80,9 +80,9 @@
       "l1_data_gas": 192,
       "l1_gas": 0,
       "devnet_fee_fri": "1447232000000000",
-      "tx": "0x82b0ab6ba57042fd8c7784e5b5ca80b153f51b5945f0e96eca59bf4d8df3e6",
-      "mainnet_fee_strk": 0.02158636004915264,
-      "mainnet_fee_usd": 0.001272926065738482
+      "tx": "0x5cf6926747e21fd429fa439373bbfaa581791e2d87d53656ff107f0df0faea",
+      "mainnet_fee_strk": 0.02504860439195168,
+      "mainnet_fee_usd": 0.0012718428880013467
     },
     {
       "name": "ECDSA account (devnet default): token transfer",
@@ -92,45 +92,33 @@
       "l1_data_gas": 320,
       "l1_gas": 0,
       "devnet_fee_fri": "1848432000000000",
-      "tx": "0x5fff5d0f5052f2be61a0b25716f6eff7c737d5c9c8041aaea09e4d545b800db",
-      "mainnet_fee_strk": 0.027570637213474,
-      "mainnet_fee_usd": 0.0016258129058413485
+      "tx": "0x13268a55446e1d39506c95af82041af50e7751f5da6d79f67f79bc6cb23463e",
+      "mainnet_fee_strk": 0.03199373844504184,
+      "mainnet_fee_usd": 0.0016244820695469992
     },
     {
       "name": "Leaf account h=10: deploy (validate + constructor)",
       "account": "leaf-h10",
       "signature_felts": 77,
-      "l2_gas": 6973280,
+      "l2_gas": 6893280,
       "l1_data_gas": 544,
       "l1_gas": 0,
-      "devnet_fee_fri": "6974016000000000",
-      "tx": "0x32393c9d65a146c98e735d42a08a1a35ad358ce5cabe146a04a3541c3b68777",
-      "mainnet_fee_strk": 0.10401579508723248,
-      "mainnet_fee_usd": 0.006133707420499012
+      "devnet_fee_fri": "6894016000000000",
+      "tx": "0x392cae7a3612e0c8be4cc5a4a56c20a8652b267fe484432b69f8c3caa6dd00e",
+      "mainnet_fee_strk": 0.11930925592890976,
+      "mainnet_fee_usd": 0.006057927469790393
     },
     {
       "name": "Leaf account h=10: STRK transfer",
       "account": "leaf-h10",
       "signature_felts": 77,
-      "l2_gas": 4431040,
+      "l2_gas": 4391040,
       "l1_data_gas": 256,
       "l1_gas": 0,
-      "devnet_fee_fri": "4431296000000000",
-      "tx": "0x32b584bdb174ed63ba869b7d194e9d0cbfbfc1307bd3b1459d5765c9112e10d",
-      "mainnet_fee_strk": 0.06609281921559391,
-      "mainnet_fee_usd": 0.0038974274563243574
-    },
-    {
-      "name": "Leaf account h=10: STRK transfer",
-      "account": "leaf-h10",
-      "signature_felts": 77,
-      "l2_gas": 4471040,
-      "l1_data_gas": 256,
-      "l1_gas": 0,
-      "devnet_fee_fri": "4471296000000000",
-      "tx": "0x6e0c875059fbab2eaba4b8a7b874196ed452a2d51231089f2a3dd81175e5c82",
-      "mainnet_fee_strk": 0.06668940076939392,
-      "mainnet_fee_usd": 0.00393260727397039
+      "devnet_fee_fri": "4391296000000000",
+      "tx": "0x1deb6010d70e6eefddcb5a673d0c5aadbe362b2957d9a623ab99d4c02398525",
+      "mainnet_fee_strk": 0.0759966771895072,
+      "mainnet_fee_usd": 0.0038587312842972283
     },
     {
       "name": "Leaf account h=10: STRK transfer",
@@ -140,9 +128,33 @@
       "l1_data_gas": 256,
       "l1_gas": 0,
       "devnet_fee_fri": "4471296000000000",
-      "tx": "0x3460bc7a5df1339e9864a6f55bf249e1792c5cf68d3d4d23d805124f1558b42",
-      "mainnet_fee_strk": 0.06668940076939392,
-      "mainnet_fee_usd": 0.00393260727397039
+      "tx": "0x45c2ba34a52d11f117522ab2cdc986becef90ba115f74b3210f4d92a1fc3e84",
+      "mainnet_fee_strk": 0.0773810650697472,
+      "mainnet_fee_usd": 0.003929023578916414
+    },
+    {
+      "name": "Leaf account h=10: STRK transfer",
+      "account": "leaf-h10",
+      "signature_felts": 77,
+      "l2_gas": 4471040,
+      "l1_data_gas": 256,
+      "l1_gas": 0,
+      "devnet_fee_fri": "4471296000000000",
+      "tx": "0x81cc658d4bd4371b752568de4df0c4a2d54b99c8903510b2fae303525bb8ee",
+      "mainnet_fee_strk": 0.0773810650697472,
+      "mainnet_fee_usd": 0.003929023578916414
+    },
+    {
+      "name": "Leaf account h=10: STRK transfer",
+      "account": "leaf-h10",
+      "signature_felts": 77,
+      "l2_gas": 4511040,
+      "l1_data_gas": 256,
+      "l1_gas": 0,
+      "devnet_fee_fri": "4511296000000000",
+      "tx": "0x60f207f3f4466b141167e9d176b2dee98fdb07a717b82c46273a45f68a95078",
+      "mainnet_fee_strk": 0.0780732590098672,
+      "mainnet_fee_usd": 0.003964169726226007
     },
     {
       "name": "Leaf account h=10: STRK transfer",
@@ -152,9 +164,9 @@
       "l1_data_gas": 256,
       "l1_gas": 0,
       "devnet_fee_fri": "4351296000000000",
-      "tx": "0x16e6bb702c83946d9849cbdc6b0b2854ffe9b98a3da4729e45043a848adb87c",
-      "mainnet_fee_strk": 0.06489965610799392,
-      "mainnet_fee_usd": 0.0038270678210322933
+      "tx": "0x4738cc8ae33bc441e9c5cb79440c147fe4e9be070cfbe56f8fbd43e2920b24e",
+      "mainnet_fee_strk": 0.0753044832493872,
+      "mainnet_fee_usd": 0.0038235851369876348
     },
     {
       "name": "Leaf account h=10: STRK transfer",
@@ -164,45 +176,33 @@
       "l1_data_gas": 256,
       "l1_gas": 0,
       "devnet_fee_fri": "4471296000000000",
-      "tx": "0x2fc05fda9b63ea81494102f27d5bf9942765c7c67f857047b872135a6e9447b",
-      "mainnet_fee_strk": 0.06668940076939392,
-      "mainnet_fee_usd": 0.00393260727397039
-    },
-    {
-      "name": "Leaf account h=10: STRK transfer",
-      "account": "leaf-h10",
-      "signature_felts": 77,
-      "l2_gas": 4471040,
-      "l1_data_gas": 256,
-      "l1_gas": 0,
-      "devnet_fee_fri": "4471296000000000",
-      "tx": "0x58bd80351c36c72f47dae14163fb47a8f90d46871098079fdda98737b11d3ca",
-      "mainnet_fee_strk": 0.06668940076939392,
-      "mainnet_fee_usd": 0.00393260727397039
+      "tx": "0x36ce0bfa205d1244d4dadff20f3b15f820106804e14123b9ced9de9e65691fb",
+      "mainnet_fee_strk": 0.0773810650697472,
+      "mainnet_fee_usd": 0.003929023578916414
     },
     {
       "name": "Leaf account h=10: token transfer",
       "account": "leaf-h10",
       "signature_felts": 77,
-      "l2_gas": 4430080,
+      "l2_gas": 4470080,
       "l1_data_gas": 384,
       "l1_gas": 0,
-      "devnet_fee_fri": "4430464000000000",
-      "tx": "0x18eaeee96b14d69758780e9e41cc37014597ef437c7746f8e791eb5253920c6",
-      "mainnet_fee_strk": 0.06608145176422528,
-      "mainnet_fee_usd": 0.0038967571290846005
+      "devnet_fee_fri": "4470464000000000",
+      "tx": "0x4b69fa9d55c65a0363576917c035c9f21277c9d3a19eb1a8e3a9efd50430775",
+      "mainnet_fee_strk": 0.07736965002463136,
+      "mainnet_fee_usd": 0.003928443980000657
     },
     {
       "name": "Leaf account h=10: queue a setting (set_limit)",
       "account": "leaf-h10",
       "signature_felts": 77,
-      "l2_gas": 6304640,
+      "l2_gas": 6104640,
       "l1_data_gas": 448,
       "l1_gas": 0,
-      "devnet_fee_fri": "6305216000000000",
-      "tx": "0x5c4f132e72623b10375ff1c4412479be9248a264c32a0a8c7087a1d04160f05",
-      "mainnet_fee_strk": 0.09404112495446976,
-      "mainnet_fee_usd": 0.0055455110974401275
+      "devnet_fee_fri": "6105216000000000",
+      "tx": "0x6034a30874f62e772f9bbe5258698d6b2859b8f6bc15422a5cba197204230ff",
+      "mainnet_fee_strk": 0.10565806199841855,
+      "mainnet_fee_usd": 0.005364788097969702
     },
     {
       "name": "Anyone: execute_queued after the delay",
@@ -212,21 +212,21 @@
       "l1_data_gas": 384,
       "l1_gas": 0,
       "devnet_fee_fri": "2532448000000000",
-      "tx": "0x1f2dd185d1b5eba462d002bc5d4c128d2ecbff3ed49bc5246b838b97a6d39ce",
-      "mainnet_fee_strk": 0.03777246387330768,
-      "mainnet_fee_usd": 0.0022274044221450807
+      "tx": "0x6baf35c276e76e135eac0d69a504682d8ba6d1f0f5c67072f415cb744280503",
+      "mainnet_fee_strk": 0.04383146923793712,
+      "mainnet_fee_usd": 0.0022255428505562574
     },
     {
       "name": "Leaf account h=10: queue a transfer above the limit",
       "account": "leaf-h10",
       "signature_felts": 77,
-      "l2_gas": 5662640,
+      "l2_gas": 5782640,
       "l1_data_gas": 448,
       "l1_gas": 0,
-      "devnet_fee_fri": "5663184000000000",
-      "tx": "0x7f6400eb0994dcd8b93a1beb5a1adde7137f1d2cfd48aee410b08787c70ed02",
-      "mainnet_fee_strk": 0.08446599101597976,
-      "mainnet_fee_usd": 0.004980875024221311
+      "devnet_fee_fri": "5783184000000000",
+      "tx": "0x82ab44c965432b2188c21fd022bb5182559f6309cc007fa595af1dd0fed778",
+      "mainnet_fee_strk": 0.10008590078045256,
+      "mainnet_fee_usd": 0.005081861612127479
     },
     {
       "name": "Guardian (ECDSA account): cancel",
@@ -236,9 +236,9 @@
       "l1_data_gas": 256,
       "l1_gas": 0,
       "devnet_fee_fri": "1221696000000000",
-      "tx": "0x59f00bb84e526fd75ffbfaa9ef295603f86322ecc16a035960c55e8d6234466",
-      "mainnet_fee_strk": 0.01822311533868192,
-      "mainnet_fee_usd": 0.0010745988884067342
+      "tx": "0x749d5f8154df51e45bd1fad5f064554d79c1c5e19dd21949be9f3c33a08a40a",
+      "mainnet_fee_strk": 0.0211472293743984,
+      "mainnet_fee_usd": 0.001073750571485079
     },
     {
       "name": "Leaf account h=16: deploy (validate + constructor)",
@@ -248,9 +248,21 @@
       "l1_data_gas": 544,
       "l1_gas": 0,
       "devnet_fee_fri": "7004736000000000",
-      "tx": "0x64520bfafc1726127a3b984fb1d2366dfeb6c99f227cd25422a049d349f9b50",
-      "mainnet_fee_strk": 0.10447396972055088,
-      "mainnet_fee_usd": 0.006160725520451165
+      "tx": "0x7d8bee2c65bf08273e4f5f98e460351ea7d89633d426646008bf343ce31a824",
+      "mainnet_fee_strk": 0.12122524875516193,
+      "mainnet_fee_usd": 0.006155212005543347
+    },
+    {
+      "name": "Leaf account h=16: STRK transfer",
+      "account": "leaf-h16",
+      "signature_felts": 83,
+      "l2_gas": 4581760,
+      "l1_data_gas": 256,
+      "l1_gas": 0,
+      "devnet_fee_fri": "4582016000000000",
+      "tx": "0x42a54bbbb57f7ad229d4951dbc7aa974c18d47434fd6bc5119e31a2090d33f5",
+      "mainnet_fee_strk": 0.07929705789599936,
+      "mainnet_fee_usd": 0.004026308114669368
     },
     {
       "name": "Leaf account h=16: STRK transfer",
@@ -260,33 +272,9 @@
       "l1_data_gas": 256,
       "l1_gas": 0,
       "devnet_fee_fri": "4542016000000000",
-      "tx": "0x37d3c5ff73dc55e9e57f4ebd560953c326a11ada9af8d2770134d4ea11a5a14",
-      "mainnet_fee_strk": 0.06774415695651231,
-      "mainnet_fee_usd": 0.003994805191568575
-    },
-    {
-      "name": "Leaf account h=16: STRK transfer",
-      "account": "leaf-h16",
-      "signature_felts": 83,
-      "l2_gas": 4341760,
-      "l1_data_gas": 256,
-      "l1_gas": 0,
-      "devnet_fee_fri": "4342016000000000",
-      "tx": "0x29b04fd879ef0e16849bfa089de70ebca17d8c07212bd6d1cec77199cbffeff",
-      "mainnet_fee_strk": 0.06476124918751232,
-      "mainnet_fee_usd": 0.0038189061033384137
-    },
-    {
-      "name": "Leaf account h=16: STRK transfer",
-      "account": "leaf-h16",
-      "signature_felts": 83,
-      "l2_gas": 4621760,
-      "l1_data_gas": 256,
-      "l1_gas": 0,
-      "devnet_fee_fri": "4622016000000000",
-      "tx": "0x4896a83ed33bd3005e1878e00d81ece15245057ccd34b68eb659ee495e41323",
-      "mainnet_fee_strk": 0.06893732006411232,
-      "mainnet_fee_usd": 0.0040651648268606394
+      "tx": "0x6334d7e2e4d9a73e167faa5b70235ba70686a5ae9e49752b6b9e41fd58741ca",
+      "mainnet_fee_strk": 0.07860486395587936,
+      "mainnet_fee_usd": 0.003991161967359775
     },
     {
       "name": "Leaf account h=16: STRK transfer",
@@ -296,57 +284,69 @@
       "l1_data_gas": 256,
       "l1_gas": 0,
       "devnet_fee_fri": "4742016000000000",
-      "tx": "0xaf065f0506ece19df68492e735629251157c25988921e9c32062635faa6286",
-      "mainnet_fee_strk": 0.07072706472551232,
-      "mainnet_fee_usd": 0.004170704279798736
+      "tx": "0x2912714ecc3550f5488385b26f8c2507a3f96228f63292e9710ab46d7883d82",
+      "mainnet_fee_strk": 0.08206583365647936,
+      "mainnet_fee_usd": 0.0041668927039077396
     },
     {
       "name": "Leaf account h=16: STRK transfer",
       "account": "leaf-h16",
       "signature_felts": 83,
-      "l2_gas": 4381760,
+      "l2_gas": 4621760,
       "l1_data_gas": 256,
       "l1_gas": 0,
-      "devnet_fee_fri": "4382016000000000",
-      "tx": "0x6591943adb07fe09717aedb54697ebfeefaf0bf5bc9ee923c6e9e65092e61ae",
-      "mainnet_fee_strk": 0.06535783074131232,
-      "mainnet_fee_usd": 0.0038540859209844464
+      "devnet_fee_fri": "4622016000000000",
+      "tx": "0x51d9b3cc994470162ce45b8b50242cf996177d7ab013f19c36ac9f6050d6749",
+      "mainnet_fee_strk": 0.07998925183611937,
+      "mainnet_fee_usd": 0.004061454261978961
     },
     {
       "name": "Leaf account h=16: STRK transfer",
       "account": "leaf-h16",
       "signature_felts": 83,
-      "l2_gas": 4501760,
+      "l2_gas": 4461760,
       "l1_data_gas": 256,
       "l1_gas": 0,
-      "devnet_fee_fri": "4502016000000000",
-      "tx": "0x3583afe853e0399b1a2f0bf8974ffc00ac9be55747cdc655cf1b784229765a3",
-      "mainnet_fee_strk": 0.06714757540271232,
-      "mainnet_fee_usd": 0.003959625373922543
+      "devnet_fee_fri": "4462016000000000",
+      "tx": "0x5ce53d41befa1d96ed3aa265ebb2d944e42e1a9350490b51d12f17ccde4cef8",
+      "mainnet_fee_strk": 0.07722047607563937,
+      "mainnet_fee_usd": 0.0039208696727405885
+    },
+    {
+      "name": "Leaf account h=16: STRK transfer",
+      "account": "leaf-h16",
+      "signature_felts": 83,
+      "l2_gas": 4541760,
+      "l1_data_gas": 256,
+      "l1_gas": 0,
+      "devnet_fee_fri": "4542016000000000",
+      "tx": "0x53cc2ae23815a1df2e5962f1e279ebd9c9bda9ad105c067e229218f8694b973",
+      "mainnet_fee_strk": 0.07860486395587936,
+      "mainnet_fee_usd": 0.003991161967359775
     },
     {
       "name": "Leaf account h=16: token transfer",
       "account": "leaf-h16",
       "signature_felts": 83,
-      "l2_gas": 4700800,
+      "l2_gas": 4540800,
       "l1_data_gas": 384,
       "l1_gas": 0,
-      "devnet_fee_fri": "4701184000000000",
-      "tx": "0x35273e7552bd9e184ecae1703c48c6bea845022aa6f064a1ae6451a08264bb",
-      "mainnet_fee_strk": 0.07011911572034368,
-      "mainnet_fee_usd": 0.004134854134912947
+      "devnet_fee_fri": "4541184000000000",
+      "tx": "0x5c1a205f1f0f94bbc098c4abb57cd0efda8517d1c94b127d63426bb9be83078",
+      "mainnet_fee_strk": 0.07859344891076352,
+      "mainnet_fee_usd": 0.003990582368444018
     },
     {
       "name": "Leaf account h=20: deploy (validate + constructor)",
       "account": "leaf-h20",
       "signature_felts": 87,
-      "l2_gas": 7064480,
+      "l2_gas": 7104480,
       "l1_data_gas": 544,
       "l1_gas": 0,
-      "devnet_fee_fri": "7065216000000000",
-      "tx": "0x212d0fd8c9c39d90047b7a55ff8f011d4dac34dea191437cc7a4e31aa2551c7",
-      "mainnet_fee_strk": 0.10537600102989648,
-      "mainnet_fee_usd": 0.006213917404731966
+      "devnet_fee_fri": "7105216000000000",
+      "tx": "0x5610683f387bd1eac4680adbc1da472ad56645703797424e0516ae53354bcdf",
+      "mainnet_fee_strk": 0.12296403993274337,
+      "mainnet_fee_usd": 0.0062434991275850445
     },
     {
       "name": "Leaf account h=20: STRK transfer",
@@ -356,45 +356,21 @@
       "l1_data_gas": 256,
       "l1_gas": 0,
       "devnet_fee_fri": "4602496000000000",
-      "tx": "0x7efbeb534314bade63eb28ed1a5cacd2d2060063761e5ae1de298e0b3409e43",
-      "mainnet_fee_strk": 0.06864618826585792,
-      "mainnet_fee_usd": 0.004047997075849376
+      "tx": "0x5d609be2a9158db9e5774f94e5b25188efb23a9711e42f0d2958e2431ac1f2e",
+      "mainnet_fee_strk": 0.0796514611933408,
+      "mainnet_fee_usd": 0.004044302942091879
     },
     {
       "name": "Leaf account h=20: STRK transfer",
       "account": "leaf-h20",
       "signature_felts": 87,
-      "l2_gas": 4442240,
+      "l2_gas": 4562240,
       "l1_data_gas": 256,
       "l1_gas": 0,
-      "devnet_fee_fri": "4442496000000000",
-      "tx": "0x35f3dccc1ae054865d858d4a54f9acc68edaa23ddafa2f268e5fe696d8b72c5",
-      "mainnet_fee_strk": 0.06625986205065793,
-      "mainnet_fee_usd": 0.0039072778052652475
-    },
-    {
-      "name": "Leaf account h=20: STRK transfer",
-      "account": "leaf-h20",
-      "signature_felts": 87,
-      "l2_gas": 4602240,
-      "l1_data_gas": 256,
-      "l1_gas": 0,
-      "devnet_fee_fri": "4602496000000000",
-      "tx": "0x3e0312698144719d90cb8dbcc2aab507b9cd013fafd8e2f10c870d9163ded46",
-      "mainnet_fee_strk": 0.06864618826585792,
-      "mainnet_fee_usd": 0.004047997075849376
-    },
-    {
-      "name": "Leaf account h=20: STRK transfer",
-      "account": "leaf-h20",
-      "signature_felts": 87,
-      "l2_gas": 4522240,
-      "l1_data_gas": 256,
-      "l1_gas": 0,
-      "devnet_fee_fri": "4522496000000000",
-      "tx": "0x155fc6f562731c051e7a32febcf0fb9186ca778ef9d06d9613a2be27df73d7e",
-      "mainnet_fee_strk": 0.06745302515825792,
-      "mainnet_fee_usd": 0.003977637440557311
+      "devnet_fee_fri": "4562496000000000",
+      "tx": "0x4423eba6a8270ee9a8bfabe32cf0c42a0bf1eb961af44a075336f1e9f88e10d",
+      "mainnet_fee_strk": 0.0789592672532208,
+      "mainnet_fee_usd": 0.004009156794782287
     },
     {
       "name": "Leaf account h=20: STRK transfer",
@@ -404,33 +380,57 @@
       "l1_data_gas": 256,
       "l1_gas": 0,
       "devnet_fee_fri": "4642496000000000",
-      "tx": "0x1904ae57486ac34656db799dfc42fa9f23e5e2500624018e93eae22fc15f934",
-      "mainnet_fee_strk": 0.06924276981965792,
-      "mainnet_fee_usd": 0.004083176893495408
+      "tx": "0x69de54721222a4ff464c97482f7e7c4d1a2193d3868e4d96d8e2b55804b375d",
+      "mainnet_fee_strk": 0.0803436551334608,
+      "mainnet_fee_usd": 0.004079449089401472
     },
     {
       "name": "Leaf account h=20: STRK transfer",
       "account": "leaf-h20",
       "signature_felts": 87,
-      "l2_gas": 4482240,
+      "l2_gas": 4762240,
       "l1_data_gas": 256,
       "l1_gas": 0,
-      "devnet_fee_fri": "4482496000000000",
-      "tx": "0xe06cd234344d65ecd62e3e9bb3c67383e8edf47a544fc1ffbfe72af97cf582",
-      "mainnet_fee_strk": 0.06685644360445792,
-      "mainnet_fee_usd": 0.003942457622911279
+      "devnet_fee_fri": "4762496000000000",
+      "tx": "0x5762401ce212442f4274251c373e015bcbcf0d395aed2b1d0de8bd8a084a843",
+      "mainnet_fee_strk": 0.0824202369538208,
+      "mainnet_fee_usd": 0.004184887531330251
+    },
+    {
+      "name": "Leaf account h=20: STRK transfer",
+      "account": "leaf-h20",
+      "signature_felts": 87,
+      "l2_gas": 4762240,
+      "l1_data_gas": 256,
+      "l1_gas": 0,
+      "devnet_fee_fri": "4762496000000000",
+      "tx": "0x5963923d01c0da1b177e56ee69b17637695f11318062cdd180a0063cec4dc88",
+      "mainnet_fee_strk": 0.0824202369538208,
+      "mainnet_fee_usd": 0.004184887531330251
+    },
+    {
+      "name": "Leaf account h=20: STRK transfer",
+      "account": "leaf-h20",
+      "signature_felts": 87,
+      "l2_gas": 4562240,
+      "l1_data_gas": 256,
+      "l1_gas": 0,
+      "devnet_fee_fri": "4562496000000000",
+      "tx": "0x62f5b9f80210018c33c6b7ba2d09e07ccb8b658d2899baf6ff7707a2fb737ef",
+      "mainnet_fee_strk": 0.0789592672532208,
+      "mainnet_fee_usd": 0.004009156794782287
     },
     {
       "name": "Leaf account h=20: token transfer",
       "account": "leaf-h20",
       "signature_felts": 87,
-      "l2_gas": 4481280,
+      "l2_gas": 4761280,
       "l1_data_gas": 384,
       "l1_gas": 0,
-      "devnet_fee_fri": "4481664000000000",
-      "tx": "0x62d1c7a761302e9c76d6ac4af17f4c6792ec8d9deb8eef6c45a786de30757bd",
-      "mainnet_fee_strk": 0.06684507615308928,
-      "mainnet_fee_usd": 0.0039417872956715215
+      "devnet_fee_fri": "4761664000000000",
+      "tx": "0x7b5132029299abe3e5a3604ed4630fa5226a73e8d20c77ef59ae12e726428d3",
+      "mainnet_fee_strk": 0.08240882190870497,
+      "mainnet_fee_usd": 0.0041843079324144945
     }
   ]
 }
