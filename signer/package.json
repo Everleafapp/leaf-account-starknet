@@ -1,0 +1,28 @@
+{
+  "name": "@everleaf/leaf-account-signer",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Signer for the Starknet leaf account: WOTS+ over Poseidon, trees of one-time keys, a leaf ledger, starknet.js integration.",
+  "license": "MIT",
+  "author": "Leaf <leaf@everleaf-app.xyz>",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "engines": {
+    "node": ">=22.12"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "test": "tsc -p tsconfig.test.json && node --test build/test/*.test.js",
+    "vectors": "tsc -p tsconfig.test.json && node build/scripts/gen-vectors.js",
+    "clean": "rm -rf dist build"
+  },
+  "dependencies": {
+    "@scure/starknet": "2.4.0",
+    "starknet": "11.4.3"
+  },
+  "devDependencies": {
+    "@types/node": "22.19.1",
+    "typescript": "5.9.3"
+  }
+}
