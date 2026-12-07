@@ -7,6 +7,11 @@ pub trait IClassicAccount<TState> {
     fn __validate__(ref self: TState, calls: Array<starknet::account::Call>) -> felt252;
     fn get_public_key(self: @TState) -> felt252;
     fn upgrade(ref self: TState, new_class_hash: starknet::ClassHash);
+    /// Argent 0.4-style upgrade: library-call `perform_upgrade(new_class_hash, data)` on the new
+    /// class, which replaces the class and migrates.
+    fn upgrade_with_data(
+        ref self: TState, new_class_hash: starknet::ClassHash, data: Array<felt252>,
+    );
 }
 
 #[starknet::contract(account)]
@@ -15,7 +20,7 @@ pub mod ClassicAccount {
     use core::num::traits::Zero;
     use starknet::account::Call;
     use starknet::storage::{StoragePointerReadAccess, StoragePointerWriteAccess};
-    use starknet::syscalls::{call_contract_syscall, replace_class_syscall};
+    use starknet::syscalls::{call_contract_syscall, library_call_syscall, replace_class_syscall};
     use starknet::{
         ClassHash, SyscallResultTrait, get_caller_address, get_contract_address, get_tx_info,
     };
@@ -65,6 +70,16 @@ pub mod ClassicAccount {
         fn upgrade(ref self: ContractState, new_class_hash: ClassHash) {
             assert(get_caller_address() == get_contract_address(), 'only self');
             replace_class_syscall(new_class_hash).unwrap_syscall();
+        }
+
+        fn upgrade_with_data(
+            ref self: ContractState, new_class_hash: ClassHash, data: Array<felt252>,
+        ) {
+            assert(get_caller_address() == get_contract_address(), 'only self');
+            let mut cd: Array<felt252> = array![new_class_hash.into()];
+            data.serialize(ref cd);
+            library_call_syscall(new_class_hash, selector!("perform_upgrade"), cd.span())
+                .unwrap_syscall();
         }
     }
 }
