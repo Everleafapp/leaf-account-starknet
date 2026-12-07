@@ -3,9 +3,9 @@ use leaf_account::interface::{
 };
 use leaf_account::mocks::token::{IMockTokenDispatcher, IMockTokenDispatcherTrait};
 use snforge_std::{
-    ContractClass, ContractClassTrait, DeclareResultTrait, declare, start_cheat_block_timestamp_global,
-    start_cheat_caller_address, start_cheat_signature, start_cheat_transaction_hash, stop_cheat_caller_address,
-    stop_cheat_signature, stop_cheat_transaction_hash,
+    CheatSpan, ContractClass, ContractClassTrait, DeclareResultTrait, cheat_caller_address, declare,
+    start_cheat_block_timestamp_global, start_cheat_signature, start_cheat_transaction_hash, stop_cheat_signature,
+    stop_cheat_transaction_hash,
 };
 use starknet::account::Call;
 use starknet::{ContractAddress, SyscallResult};
@@ -112,13 +112,15 @@ pub fn send_raw(
     let a = ISRC6SafeDispatcher { contract_address: account };
     start_cheat_transaction_hash(account, tx_hash);
     start_cheat_signature(account, signature);
-    start_cheat_caller_address(account, zero());
     let v = a.__validate__(calls.clone());
+    // Caller 0 for the __execute__ entry only, so the account's calls to itself keep their real caller.
     let r = match v {
-        Result::Ok(_) => a.__execute__(calls),
+        Result::Ok(_) => {
+            cheat_caller_address(account, zero(), CheatSpan::TargetCalls(1));
+            a.__execute__(calls)
+        },
         Result::Err(e) => Result::Err(e),
     };
-    stop_cheat_caller_address(account);
     stop_cheat_signature(account);
     stop_cheat_transaction_hash(account);
     r
