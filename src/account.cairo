@@ -27,7 +27,7 @@ pub mod LeafAccount {
         IDeclarer, IDeployable, ILeafAccount, ILeafInit, ISRC5, ISRC5_ID, ISRC6, ISRC6_ID, PENDING_CANCELLED,
         PENDING_EXECUTED, PENDING_NONE, PENDING_QUEUED, Pending, SignerInfo, VALIDATED,
     };
-    use crate::wots::{LEN, MAX_HEIGHT, MIN_HEIGHT, pow2, verify};
+    use crate::wots::{LEN, MAX_EPOCH, MAX_HEIGHT, MIN_HEIGHT, pow2, valid_pub_seed, verify};
 
     /// The longest delay an account can set: 30 days.
     pub const MAX_DELAY: u64 = 2592000;
@@ -365,6 +365,8 @@ pub mod LeafAccount {
         fn _set_signer(ref self: ContractState, root: felt252, height: u32, pub_seed: felt252, epoch: u32) {
             assert(root.is_non_zero(), 'Leaf: zero root');
             assert(height >= MIN_HEIGHT && height <= MAX_HEIGHT, 'Leaf: bad height');
+            assert(valid_pub_seed(pub_seed), 'Leaf: bad public seed');
+            assert(epoch <= MAX_EPOCH, 'Leaf: no epochs left');
             self.leaf_root.write(root);
             self.leaf_height.write(height);
             self.leaf_pub_seed.write(pub_seed);
