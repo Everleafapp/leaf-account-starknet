@@ -1,6 +1,6 @@
 {
   "name": "@everleaf/leaf-account-signer",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "description": "Signer for the Starknet leaf account: WOTS+ over Poseidon, trees of one-time keys, a leaf ledger, starknet.js integration.",
   "license": "MIT",
@@ -17,7 +17,11 @@
     "vectors": "tsc -p tsconfig.test.json && node build/scripts/gen-vectors.js",
     "clean": "rm -rf dist build",
     "gas": "tsc -p tsconfig.test.json && node build/scripts/devnet-gas.js",
-    "gas:table": "tsc -p tsconfig.test.json && node build/scripts/gas-table.js"
+    "gas:table": "tsc -p tsconfig.test.json && node build/scripts/gas-table.js",
+    "fork-migrate": "tsc -p tsconfig.test.json && node build/scripts/fork-migrate.js",
+    "outside": "tsc -p tsconfig.test.json && node build/scripts/devnet-outside.js",
+    "class-hash": "tsc -p tsconfig.test.json && node build/scripts/class-hash.js",
+    "sepolia": "tsc -p tsconfig.test.json && node build/scripts/sepolia-deploy.js"
   },
   "dependencies": {
     "@scure/starknet": "2.4.0",

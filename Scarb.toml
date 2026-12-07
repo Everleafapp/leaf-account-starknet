@@ -1,6 +1,6 @@
 [package]
 name = "leaf_account"
-version = "0.1.0"
+version = "0.2.0"
 edition = "2024_07"
 description = "A Starknet account whose signer is a Merkle tree of WOTS+ one-time keys over Poseidon."
 license = "MIT"
