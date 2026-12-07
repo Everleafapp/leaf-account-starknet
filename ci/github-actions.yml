@@ -29,6 +29,8 @@ jobs:
         run: |
           cd signer && npm ci && npm run vectors && cd ..
           scarb fmt && git diff --exit-code -- tests/test_vectors.cairo
+      - name: class hash is the published one
+        run: cd signer && npm run class-hash -- --check 0x5573a45cb9ab9f024fd89a4609752290ef67e8a8b2d421b57ec267cf2c78
 
   signer:
     name: signer (node ${{ matrix.node }})
