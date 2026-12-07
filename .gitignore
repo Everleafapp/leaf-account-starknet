@@ -1,0 +1,14 @@
+target/
+.snfoundry_cache/
+node_modules/
+signer/dist/
+signer/build/
+.DS_Store
+.env
+.env.*
+*.log
+# Local signing state: never commit seeds or leaf ledgers.
+*.seed
+*.phrase
+ledger*.json
+devnet-state/
