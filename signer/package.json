@@ -15,7 +15,9 @@
     "build": "tsc -p tsconfig.json",
     "test": "tsc -p tsconfig.test.json && node --test build/test/*.test.js",
     "vectors": "tsc -p tsconfig.test.json && node build/scripts/gen-vectors.js",
-    "clean": "rm -rf dist build"
+    "clean": "rm -rf dist build",
+    "gas": "tsc -p tsconfig.test.json && node build/scripts/devnet-gas.js",
+    "gas:table": "tsc -p tsconfig.test.json && node build/scripts/gas-table.js"
   },
   "dependencies": {
     "@scure/starknet": "2.4.0",
