@@ -100,6 +100,41 @@ fn classic_account_upgrades_through_the_after_upgrade_hook() {
 }
 
 #[test]
+fn argent_style_upgrade_with_data_runs_perform_upgrade() {
+    // Argent 0.4 and later: upgrade(new_implementation, data) library-calls
+    // perform_upgrade(new_implementation, data) on the new class.
+    let (acc, tok) = classic();
+    let leaf_class = account_class();
+    let t = tree0();
+    let calls = array![
+        self_call(
+            acc,
+            selector!("upgrade_with_data"),
+            array![leaf_class.class_hash.into(), 5, root(@t), HEIGHT.into(), PUB_SEED, 0, 0],
+        ),
+    ];
+    send_raw(acc, 'migrate', ecdsa('migrate').span(), calls).unwrap();
+    assert_eq!(get_class_hash(acc), leaf_class.class_hash);
+    let s = as_setup(acc, tok);
+    assert_eq!(leaf_acc(@s).signer_info().root, root(@t));
+    send(acc, @t, 0, 'leaf key', array![transfer_call(tok, alice(), 1000)]).unwrap();
+    assert_eq!(token(@s).balance_of(alice()), 1000);
+    // the old key no longer signs
+    let r = send_raw(acc, 'old key', ecdsa('old key').span(), array![]);
+    assert!(r.is_err());
+}
+
+#[test]
+#[feature("safe_dispatcher")]
+fn perform_upgrade_only_by_the_account() {
+    let s = setup_with(0);
+    let d = ILeafInitSafeDispatcher { contract_address: s.account };
+    cheat_caller_address(s.account, stranger(), CheatSpan::TargetCalls(1));
+    let r = d.perform_upgrade(s.class.class_hash, array![].span());
+    assert_eq!(*r.unwrap_err().at(0), 'Leaf: only the account');
+}
+
+#[test]
 fn a_failed_initialization_rolls_back_the_upgrade() {
     // Upgrading without a valid signer would leave the account unusable, so the whole batch must
     // revert.
