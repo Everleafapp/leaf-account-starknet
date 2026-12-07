@@ -1,11 +1,18 @@
-//! LeafAccount: a Starknet account (SNIP-6) whose signer is a Merkle tree of WOTS+ one-time keys over Poseidon.
+//! LeafAccount: a Starknet account (SNIP-6) whose signer is a Merkle tree of WOTS+ one-time keys
+//! over Poseidon.
 //!
-//! - Each transaction is signed by one leaf of the tree. The account records the lowest leaf that may still sign
-//!   and refuses any leaf below it, so a one-time key never verifies twice (skipping forward is allowed).
-//! - The top sixteenth of the tree signs off-chain messages only (`is_valid_signature`) and never transactions.
-//! - With a delay set, a batch that changes the account's own settings, or moves more than a token's limit, is
-//!   queued instead of executed. Anyone can run it after the delay; the account or its guardian can cancel it.
-//! - An existing account can become a leaf account in place: upgrade to this class and call `initialize_leaf`
+//! - Each transaction is signed by one leaf of the tree. The account records the lowest leaf that
+//! may still sign
+//!   and refuses any leaf below it, so a one-time key never verifies twice (skipping forward is
+//!   allowed).
+//! - The top sixteenth of the tree signs off-chain messages only (`is_valid_signature`) and never
+//! transactions.
+//! - With a delay set, a batch that changes the account's own settings, or moves more than a
+//! token's limit, is
+//!   queued instead of executed. Anyone can run it after the delay; the account or its guardian can
+//!   cancel it.
+//! - An existing account can become a leaf account in place: upgrade to this class and call
+//! `initialize_leaf`
 //!   (or the `execute_after_upgrade` hook) in the same transaction.
 //!
 //! Signature layout: [leaf, sig_0 .. sig_65, path_0 .. path_(h-1)].
@@ -16,16 +23,18 @@ pub mod LeafAccount {
     use core::poseidon::poseidon_hash_span;
     use starknet::account::Call;
     use starknet::storage::{
-        Map, StorageMapReadAccess, StorageMapWriteAccess, StoragePointerReadAccess, StoragePointerWriteAccess,
+        Map, StorageMapReadAccess, StorageMapWriteAccess, StoragePointerReadAccess,
+        StoragePointerWriteAccess,
     };
     use starknet::syscalls::{call_contract_syscall, replace_class_syscall};
     use starknet::{
-        ClassHash, ContractAddress, SyscallResultTrait, get_block_timestamp, get_caller_address, get_contract_address,
-        get_tx_info,
+        ClassHash, ContractAddress, SyscallResultTrait, get_block_timestamp, get_caller_address,
+        get_contract_address, get_tx_info,
     };
     use crate::interface::{
-        IDeclarer, IDeployable, ILeafAccount, ILeafInit, ISRC5, ISRC5_ID, ISRC6, ISRC6_ID, PENDING_CANCELLED,
-        PENDING_EXECUTED, PENDING_NONE, PENDING_QUEUED, Pending, SignerInfo, VALIDATED,
+        IDeclarer, IDeployable, ILeafAccount, ILeafInit, ISRC5, ISRC5_ID, ISRC6, ISRC6_ID,
+        PENDING_CANCELLED, PENDING_EXECUTED, PENDING_NONE, PENDING_QUEUED, Pending, SignerInfo,
+        VALIDATED,
     };
     use crate::wots::{LEN, MAX_EPOCH, MAX_HEIGHT, MIN_HEIGHT, pow2, valid_pub_seed, verify};
 
@@ -34,7 +43,8 @@ pub mod LeafAccount {
     /// A queued batch can run for 7 days after it is ready, then it expires.
     pub const EXECUTION_WINDOW: u64 = 604800;
 
-    // Storage names carry a `leaf_` prefix so they cannot collide with an upgraded account's old storage.
+    // Storage names carry a `leaf_` prefix so they cannot collide with an upgraded account's old
+    // storage.
     #[storage]
     struct Storage {
         leaf_root: felt252,
@@ -138,7 +148,9 @@ pub mod LeafAccount {
             self._validate_tx()
         }
 
-        fn is_valid_signature(self: @ContractState, hash: felt252, signature: Array<felt252>) -> felt252 {
+        fn is_valid_signature(
+            self: @ContractState, hash: felt252, signature: Array<felt252>,
+        ) -> felt252 {
             let sig = signature.span();
             let height = self.leaf_height.read();
             if sig.len() != 1 + LEN + height {
@@ -148,7 +160,8 @@ pub mod LeafAccount {
                 Option::Some(v) => v,
                 Option::None => { return 0; },
             };
-            // Off-chain messages use the message region only, so they can never spend a transaction leaf.
+            // Off-chain messages use the message region only, so they can never spend a transaction
+            // leaf.
             if leaf < tx_leaves(height) || leaf >= pow2(height) {
                 return 0;
             }
@@ -260,13 +273,17 @@ pub mod LeafAccount {
             hash_calls(calls.span())
         }
 
-        fn execute_queued(ref self: ContractState, id: u64, calls: Array<Call>) -> Array<Span<felt252>> {
+        fn execute_queued(
+            ref self: ContractState, id: u64, calls: Array<Call>,
+        ) -> Array<Span<felt252>> {
             assert(self.leaf_pending_state.read(id) == PENDING_QUEUED, 'Leaf: not queued');
             let ready_at = self.leaf_pending_ready.read(id);
             let now = get_block_timestamp();
             assert(now >= ready_at, 'Leaf: delay not over');
             assert(now < ready_at + EXECUTION_WINDOW, 'Leaf: expired');
-            assert(hash_calls(calls.span()) == self.leaf_pending_hash.read(id), 'Leaf: calls differ');
+            assert(
+                hash_calls(calls.span()) == self.leaf_pending_hash.read(id), 'Leaf: calls differ',
+            );
             self.leaf_pending_state.write(id, PENDING_EXECUTED);
             self.emit(Executed { id });
             execute_calls(calls.span())
@@ -328,7 +345,12 @@ pub mod LeafAccount {
     #[abi(embed_v0)]
     impl LeafInitImpl of ILeafInit<ContractState> {
         fn initialize_leaf(
-            ref self: ContractState, root: felt252, height: u32, pub_seed: felt252, guardian: ContractAddress, delay: u64,
+            ref self: ContractState,
+            root: felt252,
+            height: u32,
+            pub_seed: felt252,
+            guardian: ContractAddress,
+            delay: u64,
         ) {
             self._only_self();
             self._init(root, height, pub_seed, guardian, delay);
@@ -349,7 +371,12 @@ pub mod LeafAccount {
     #[generate_trait]
     impl InternalImpl of InternalTrait {
         fn _init(
-            ref self: ContractState, root: felt252, height: u32, pub_seed: felt252, guardian: ContractAddress, delay: u64,
+            ref self: ContractState,
+            root: felt252,
+            height: u32,
+            pub_seed: felt252,
+            guardian: ContractAddress,
+            delay: u64,
         ) {
             assert(self.leaf_root.read().is_zero(), 'Leaf: already initialized');
             assert(delay <= MAX_DELAY, 'Leaf: delay too long');
@@ -362,7 +389,9 @@ pub mod LeafAccount {
             self.emit(DelaySet { delay });
         }
 
-        fn _set_signer(ref self: ContractState, root: felt252, height: u32, pub_seed: felt252, epoch: u32) {
+        fn _set_signer(
+            ref self: ContractState, root: felt252, height: u32, pub_seed: felt252, epoch: u32,
+        ) {
             assert(root.is_non_zero(), 'Leaf: zero root');
             assert(height >= MIN_HEIGHT && height <= MAX_HEIGHT, 'Leaf: bad height');
             assert(valid_pub_seed(pub_seed), 'Leaf: bad public seed');
@@ -422,9 +451,14 @@ pub mod LeafAccount {
             false
         }
 
-        /// True if this call moves or approves more of `token` than its limit. Calldata that cannot be read as
-        /// the standard ERC-20 arguments counts as over the limit.
-        fn _over_limit(self: @ContractState, token: ContractAddress, selector: felt252, calldata: Span<felt252>) -> bool {
+        /// True if this call moves or approves more of `token` than its limit. Calldata that cannot
+        /// be read as the standard ERC-20 arguments counts as over the limit.
+        fn _over_limit(
+            self: @ContractState,
+            token: ContractAddress,
+            selector: felt252,
+            calldata: Span<felt252>,
+        ) -> bool {
             if !self.leaf_has_limit.read(token) {
                 return false;
             }
@@ -433,7 +467,8 @@ pub mod LeafAccount {
                 || selector == selector!("increase_allowance")
                 || selector == selector!("increaseAllowance") {
                 1
-            } else if selector == selector!("transfer_from") || selector == selector!("transferFrom") {
+            } else if selector == selector!("transfer_from")
+                || selector == selector!("transferFrom") {
                 2
             } else {
                 return false;
@@ -444,7 +479,9 @@ pub mod LeafAccount {
             let low: Option<u128> = (*calldata.at(at)).try_into();
             let high: Option<u128> = (*calldata.at(at + 1)).try_into();
             match (low, high) {
-                (Option::Some(l), Option::Some(h)) => u256 { low: l, high: h } > self.leaf_limit.read(token),
+                (Option::Some(l), Option::Some(h)) => u256 { low: l, high: h } > self
+                    .leaf_limit
+                    .read(token),
                 _ => true,
             }
         }
@@ -481,7 +518,11 @@ pub mod LeafAccount {
     fn execute_calls(calls: Span<Call>) -> Array<Span<felt252>> {
         let mut res: Array<Span<felt252>> = array![];
         for call in calls {
-            res.append(call_contract_syscall(*call.to, *call.selector, *call.calldata).unwrap_syscall());
+            res
+                .append(
+                    call_contract_syscall(*call.to, *call.selector, *call.calldata)
+                        .unwrap_syscall(),
+                );
         }
         res
     }

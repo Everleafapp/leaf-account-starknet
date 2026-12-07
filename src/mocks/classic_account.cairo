@@ -1,5 +1,5 @@
-//! Test only: a classical account signed with one STARK-curve key, standing in for an existing (exposed) account
-//! that upgrades itself into a leaf account. Not for deployment.
+//! Test only: a classical account signed with one STARK-curve key, standing in for an existing
+//! (exposed) account that upgrades itself into a leaf account. Not for deployment.
 
 #[starknet::interface]
 pub trait IClassicAccount<TState> {
@@ -16,7 +16,9 @@ pub mod ClassicAccount {
     use starknet::account::Call;
     use starknet::storage::{StoragePointerReadAccess, StoragePointerWriteAccess};
     use starknet::syscalls::{call_contract_syscall, replace_class_syscall};
-    use starknet::{ClassHash, SyscallResultTrait, get_caller_address, get_contract_address, get_tx_info};
+    use starknet::{
+        ClassHash, SyscallResultTrait, get_caller_address, get_contract_address, get_tx_info,
+    };
 
     #[storage]
     struct Storage {
@@ -34,7 +36,11 @@ pub mod ClassicAccount {
             assert(get_caller_address().is_zero(), 'invalid caller');
             let mut res: Array<Span<felt252>> = array![];
             for call in calls.span() {
-                res.append(call_contract_syscall(*call.to, *call.selector, *call.calldata).unwrap_syscall());
+                res
+                    .append(
+                        call_contract_syscall(*call.to, *call.selector, *call.calldata)
+                            .unwrap_syscall(),
+                    );
             }
             res
         }
@@ -44,7 +50,9 @@ pub mod ClassicAccount {
             let sig = info.signature;
             assert(sig.len() == 2, 'bad signature length');
             assert(
-                check_ecdsa_signature(info.transaction_hash, self.public_key.read(), *sig.at(0), *sig.at(1)),
+                check_ecdsa_signature(
+                    info.transaction_hash, self.public_key.read(), *sig.at(0), *sig.at(1),
+                ),
                 'invalid signature',
             );
             'VALID'

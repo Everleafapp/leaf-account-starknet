@@ -1,17 +1,18 @@
 use leaf_account::interface::{
-    ILeafAccountDispatcherTrait, ILeafAccountSafeDispatcherTrait, ISRC5Dispatcher, ISRC5DispatcherTrait, ISRC6_ID,
-    ISRC6DispatcherTrait, ISRC6SafeDispatcher, ISRC6SafeDispatcherTrait, IDeployableDispatcher,
-    IDeployableDispatcherTrait, IDeclarerDispatcher, IDeclarerDispatcherTrait, VALIDATED,
+    IDeclarerDispatcher, IDeclarerDispatcherTrait, IDeployableDispatcher,
+    IDeployableDispatcherTrait, ILeafAccountDispatcherTrait, ILeafAccountSafeDispatcherTrait,
+    ISRC5Dispatcher, ISRC5DispatcherTrait, ISRC6DispatcherTrait, ISRC6SafeDispatcher,
+    ISRC6SafeDispatcherTrait, ISRC6_ID, VALIDATED,
 };
 use leaf_account::mocks::token::IMockTokenDispatcherTrait;
 use snforge_std::{
-    ContractClassTrait,
-    start_cheat_caller_address, start_cheat_signature, start_cheat_transaction_hash, stop_cheat_caller_address,
+    ContractClassTrait, start_cheat_caller_address, start_cheat_signature,
+    start_cheat_transaction_hash, stop_cheat_caller_address,
 };
 use crate::signer::{root, sign};
 use crate::utils::{
-    HEIGHT, PUB_SEED, alice, first_error, guardian, leaf_acc, leaf_acc_safe, send, send_raw, setup, setup_with, src6,
-    token, transfer_call,
+    HEIGHT, PUB_SEED, alice, first_error, guardian, leaf_acc, leaf_acc_safe, send, send_raw, setup,
+    setup_with, src6, token, transfer_call,
 };
 
 #[test]
@@ -34,7 +35,9 @@ fn supports_src6_and_src5() {
     let s = setup();
     let d = ISRC5Dispatcher { contract_address: s.account };
     assert!(d.supports_interface(ISRC6_ID));
-    assert!(d.supports_interface(0x3f918d17e5ee77373b56385708f855659a07f75997f365cf87748628532a055));
+    assert!(
+        d.supports_interface(0x3f918d17e5ee77373b56385708f855659a07f75997f365cf87748628532a055)
+    );
     assert!(!d.supports_interface(0x1234));
 }
 

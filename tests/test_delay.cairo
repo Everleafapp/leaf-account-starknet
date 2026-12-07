@@ -1,17 +1,18 @@
 use leaf_account::interface::{
-    ILeafAccountDispatcherTrait, ILeafAccountSafeDispatcherTrait, PENDING_CANCELLED, PENDING_EXECUTED, PENDING_QUEUED,
+    ILeafAccountDispatcherTrait, ILeafAccountSafeDispatcherTrait, PENDING_CANCELLED,
+    PENDING_EXECUTED, PENDING_QUEUED,
 };
 use leaf_account::mocks::token::IMockTokenDispatcherTrait;
 use snforge_std::{
-    CheatSpan, EventSpyAssertionsTrait, cheat_caller_address, spy_events, start_cheat_block_timestamp_global, start_cheat_caller_address,
-    stop_cheat_caller_address,
+    CheatSpan, EventSpyAssertionsTrait, cheat_caller_address, spy_events,
+    start_cheat_block_timestamp_global, start_cheat_caller_address, stop_cheat_caller_address,
 };
 use starknet::account::Call;
 use starknet::{ContractAddress, SyscallResult};
 use crate::signer::{build, root};
 use crate::utils::{
-    DELAY, PUB_SEED, SEED, Setup, T0, alice, approve_call, first_error, guardian, leaf_acc, leaf_acc_safe, send,
-    self_call, setup, setup_with, stranger, token, transfer_call,
+    DELAY, PUB_SEED, SEED, Setup, T0, alice, approve_call, first_error, guardian, leaf_acc,
+    leaf_acc_safe, self_call, send, setup, setup_with, stranger, token, transfer_call,
 };
 
 fn set_limit_call(account: ContractAddress, token: ContractAddress, amount: u256) -> Call {
@@ -66,7 +67,9 @@ fn settings_wait_for_the_delay() {
     assert_eq!(p.calls_hash, leaf_acc(@s).hash_calls(calls.clone()));
     // Too early
     start_cheat_block_timestamp_global(T0 + DELAY - 1);
-    assert_eq!(exec_error(leaf_acc_safe(@s).execute_queued(0, calls.clone())), 'Leaf: delay not over');
+    assert_eq!(
+        exec_error(leaf_acc_safe(@s).execute_queued(0, calls.clone())), 'Leaf: delay not over'
+    );
     // After the delay, anyone can run it
     start_cheat_block_timestamp_global(T0 + DELAY);
     cheat_caller_address(s.account, stranger(), CheatSpan::TargetCalls(1));
@@ -103,7 +106,8 @@ fn queued_batch_emits_its_calls() {
 #[feature("safe_dispatcher")]
 fn queued_batch_runs_only_with_the_signed_calls() {
     let s = setup();
-    send(s.account, @s.tree, 0, 'set limit', array![set_limit_call(s.account, s.token, 100)]).unwrap();
+    send(s.account, @s.tree, 0, 'set limit', array![set_limit_call(s.account, s.token, 100)])
+        .unwrap();
     start_cheat_block_timestamp_global(T0 + DELAY);
     let other = array![set_limit_call(s.account, s.token, 1000000)];
     assert_eq!(exec_error(leaf_acc_safe(@s).execute_queued(0, other)), 'Leaf: calls differ');
@@ -173,10 +177,14 @@ fn approvals_and_transfer_from_count_too() {
     let tf2 = Call { to: s.token, selector: selector!("transferFrom"), calldata: cd.span() };
     assert!(leaf_acc(@s).needs_delay(array![tf2]));
     // Malformed calldata for a limited token counts as over the limit.
-    let short = Call { to: s.token, selector: selector!("transfer"), calldata: array![alice().into(), 1].span() };
+    let short = Call {
+        to: s.token, selector: selector!("transfer"), calldata: array![alice().into(), 1].span(),
+    };
     assert!(leaf_acc(@s).needs_delay(array![short]));
     let not_u128 = Call {
-        to: s.token, selector: selector!("transfer"), calldata: array![alice().into(), 0x100000000000000000000000000000000, 0].span(),
+        to: s.token,
+        selector: selector!("transfer"),
+        calldata: array![alice().into(), 0x100000000000000000000000000000000, 0].span(),
     };
     assert!(leaf_acc(@s).needs_delay(array![not_u128]));
 }
@@ -209,7 +217,14 @@ fn owner_can_cancel_without_waiting() {
     send(s.account, @s.tree, 1, 'drain', array![transfer_call(s.token, alice(), 900)]).unwrap();
     let cancel = self_call(s.account, selector!("cancel"), array![1]);
     assert!(!leaf_acc(@s).needs_delay(array![cancel]));
-    send(s.account, @s.tree, 2, 'cancel', array![self_call(s.account, selector!("cancel"), array![1])]).unwrap();
+    send(
+        s.account,
+        @s.tree,
+        2,
+        'cancel',
+        array![self_call(s.account, selector!("cancel"), array![1])],
+    )
+        .unwrap();
     assert_eq!(leaf_acc(@s).pending(1).state, PENDING_CANCELLED);
 }
 
@@ -231,9 +246,14 @@ fn strangers_cannot_cancel() {
 #[feature("safe_dispatcher")]
 fn no_guardian_means_only_the_account_cancels() {
     let s = setup();
-    queue_and_run(@s, 0, 'no guardian', array![self_call(s.account, selector!("set_guardian"), array![0])]);
+    queue_and_run(
+        @s, 0, 'no guardian', array![self_call(s.account, selector!("set_guardian"), array![0])],
+    );
     assert_eq!(leaf_acc(@s).guardian(), 0.try_into().unwrap());
-    send(s.account, @s.tree, 1, 'x', array![self_call(s.account, selector!("set_delay"), array![0])]).unwrap();
+    send(
+        s.account, @s.tree, 1, 'x', array![self_call(s.account, selector!("set_delay"), array![0])],
+    )
+        .unwrap();
     // the zero address cannot cancel
     start_cheat_caller_address(s.account, 0.try_into().unwrap());
     assert_eq!(unit_error(leaf_acc_safe(@s).cancel(1)), 'Leaf: only account or guardian');
@@ -252,7 +272,14 @@ fn changing_the_guardian_and_delay_waits() {
     assert_eq!(leaf_acc(@s).delay(), 7200);
     // The new delay applies to the next batch.
     let now = T0 + DELAY;
-    send(s.account, @s.tree, 1, 'again', array![self_call(s.account, selector!("set_delay"), array![0])]).unwrap();
+    send(
+        s.account,
+        @s.tree,
+        1,
+        'again',
+        array![self_call(s.account, selector!("set_delay"), array![0])],
+    )
+        .unwrap();
     assert_eq!(leaf_acc(@s).pending(1).ready_at, now + 7200);
 }
 
@@ -279,7 +306,12 @@ fn guardian_cannot_be_the_account() {
 #[test]
 fn removing_a_limit_waits() {
     let s = limited();
-    queue_and_run(@s, 1, 'remove', array![self_call(s.account, selector!("remove_limit"), array![s.token.into()])]);
+    queue_and_run(
+        @s,
+        1,
+        'remove',
+        array![self_call(s.account, selector!("remove_limit"), array![s.token.into()])],
+    );
     assert_eq!(leaf_acc(@s).limit(s.token), (false, 0));
     assert!(!leaf_acc(@s).needs_delay(array![transfer_call(s.token, alice(), 1000)]));
 }
@@ -321,7 +353,9 @@ fn rotation_needs_the_epoch_in_the_tree() {
     // A tree built for epoch 0 does not verify once the account is at epoch 1.
     let s = setup();
     let wrong = build(SEED + 2, PUB_SEED, 0, 4);
-    let calls = array![self_call(s.account, selector!("rotate_signer"), array![root(@wrong), 4, PUB_SEED])];
+    let calls = array![
+        self_call(s.account, selector!("rotate_signer"), array![root(@wrong), 4, PUB_SEED])
+    ];
     queue_and_run(@s, 0, 'rotate', calls);
     let r = send(s.account, @wrong, 0, 'tx', array![]);
     assert_eq!(first_error(r), 'Leaf: invalid signature');
@@ -330,9 +364,21 @@ fn rotation_needs_the_epoch_in_the_tree() {
 #[test]
 fn rotation_refuses_a_zero_root_or_bad_height() {
     let s = setup_with(0);
-    let r = send(s.account, @s.tree, 0, 'a', array![self_call(s.account, selector!("rotate_signer"), array![0, 4, 1])]);
+    let r = send(
+        s.account,
+        @s.tree,
+        0,
+        'a',
+        array![self_call(s.account, selector!("rotate_signer"), array![0, 4, 1])],
+    );
     assert_eq!(first_error(r), 'Leaf: zero root');
-    let r = send(s.account, @s.tree, 1, 'b', array![self_call(s.account, selector!("rotate_signer"), array![1, 2, 1])]);
+    let r = send(
+        s.account,
+        @s.tree,
+        1,
+        'b',
+        array![self_call(s.account, selector!("rotate_signer"), array![1, 2, 1])],
+    );
     assert_eq!(first_error(r), 'Leaf: bad height');
 }
 

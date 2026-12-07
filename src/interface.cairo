@@ -1,6 +1,5 @@
-use starknet::ClassHash;
-use starknet::ContractAddress;
 use starknet::account::Call;
+use starknet::{ClassHash, ContractAddress};
 
 /// SNIP-6 (SRC6) interface id.
 pub const ISRC6_ID: felt252 = 0x2ceccef7f994940b3962a6c67e0ba4fcd37df7d131417c604f91e03caecc1cd;
@@ -24,7 +23,8 @@ pub struct SignerInfo {
     pub epoch: u32,
     /// The lowest transaction leaf that may still sign.
     pub next_leaf: u32,
-    /// Transaction leaves are 0 .. tx_leaves - 1; the rest of the tree signs off-chain messages only.
+    /// Transaction leaves are 0 .. tx_leaves - 1; the rest of the tree signs off-chain messages
+    /// only.
     pub tx_leaves: u32,
 }
 
@@ -94,18 +94,25 @@ pub trait ILeafAccount<TState> {
     fn set_delay(ref self: TState, delay: u64);
     fn set_limit(ref self: TState, token: ContractAddress, amount: u256);
     fn remove_limit(ref self: TState, token: ContractAddress);
-    /// Install a new tree (epoch + 1). Use it when leaves run out, or with a new seed if the old one may be known.
+    /// Install a new tree (epoch + 1). Use it when leaves run out, or with a new seed if the old
+    /// one may be known.
     fn rotate_signer(ref self: TState, root: felt252, height: u32, pub_seed: felt252);
     fn upgrade(ref self: TState, new_class_hash: ClassHash);
 }
 
-/// Turning an existing account into a leaf account in place: after an upgrade to this class, the account calls one
-/// of these on itself in the same transaction. Both refuse once a signer is set.
+/// Turning an existing account into a leaf account in place: after an upgrade to this class, the
+/// account calls one of these on itself in the same transaction. Both refuse once a signer is set.
 #[starknet::interface]
 pub trait ILeafInit<TState> {
     fn initialize_leaf(
-        ref self: TState, root: felt252, height: u32, pub_seed: felt252, guardian: ContractAddress, delay: u64,
+        ref self: TState,
+        root: felt252,
+        height: u32,
+        pub_seed: felt252,
+        guardian: ContractAddress,
+        delay: u64,
     );
-    /// The hook an upgrading account calls on its new class (data = [root, height, pub_seed, guardian, delay]).
+    /// The hook an upgrading account calls on its new class (data = [root, height, pub_seed,
+    /// guardian, delay]).
     fn execute_after_upgrade(ref self: TState, data: Array<felt252>) -> Array<felt252>;
 }

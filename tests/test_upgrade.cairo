@@ -1,19 +1,22 @@
-//! An existing (exposed) account becomes a leaf account in place: same address, same balances, new signer.
+//! An existing (exposed) account becomes a leaf account in place: same address, same balances, new
+//! signer.
 
-use leaf_account::interface::{ILeafAccountDispatcherTrait, ILeafInitSafeDispatcher, ILeafInitSafeDispatcherTrait};
+use leaf_account::interface::{
+    ILeafAccountDispatcherTrait, ILeafInitSafeDispatcher, ILeafInitSafeDispatcherTrait,
+};
 use leaf_account::mocks::token::IMockTokenDispatcherTrait;
 use snforge_std::signature::KeyPairTrait;
 use snforge_std::signature::stark_curve::{StarkCurveKeyPairImpl, StarkCurveSignerImpl};
 use snforge_std::{
-    CheatSpan, ContractClassTrait, DeclareResultTrait, cheat_caller_address, declare, get_class_hash,
-    start_cheat_block_timestamp_global,
+    CheatSpan, ContractClassTrait, DeclareResultTrait, cheat_caller_address, declare,
+    get_class_hash, start_cheat_block_timestamp_global,
 };
 use starknet::ContractAddress;
 use starknet::account::Call;
 use crate::signer::root;
 use crate::utils::{
-    DELAY, HEIGHT, PUB_SEED, Setup, T0, account_class, alice, first_error, guardian, leaf_acc, send, send_raw,
-    self_call, setup_with, stranger, token, transfer_call, tree0,
+    DELAY, HEIGHT, PUB_SEED, Setup, T0, account_class, alice, first_error, guardian, leaf_acc,
+    self_call, send, send_raw, setup_with, stranger, token, transfer_call, tree0,
 };
 
 const SECRET: felt252 = 0x1234567890abcdef;
@@ -46,7 +49,11 @@ fn classic_account_upgrades_and_initializes_in_one_transaction() {
     let t = tree0();
     let calls = array![
         self_call(acc, selector!("upgrade"), array![leaf_class.class_hash.into()]),
-        self_call(acc, selector!("initialize_leaf"), array![root(@t), HEIGHT.into(), PUB_SEED, guardian().into(), DELAY.into()]),
+        self_call(
+            acc,
+            selector!("initialize_leaf"),
+            array![root(@t), HEIGHT.into(), PUB_SEED, guardian().into(), DELAY.into()]
+        ),
     ];
     send_raw(acc, 'migrate', ecdsa('migrate').span(), calls).unwrap();
 
@@ -61,7 +68,9 @@ fn classic_account_upgrades_and_initializes_in_one_transaction() {
     assert_eq!(token(@s).balance_of(acc), 1000);
 
     // The old key no longer signs
-    let r = send_raw(acc, 'old key', ecdsa('old key').span(), array![transfer_call(tok, alice(), 1)]);
+    let r = send_raw(
+        acc, 'old key', ecdsa('old key').span(), array![transfer_call(tok, alice(), 1)],
+    );
     assert_eq!(first_error(r), 'Leaf: bad signature length');
     // The leaf tree does
     send(acc, @t, 0, 'leaf key', array![transfer_call(tok, alice(), 1)]).unwrap();
@@ -76,7 +85,11 @@ fn classic_account_upgrades_through_the_after_upgrade_hook() {
     let calls = array![
         self_call(acc, selector!("upgrade"), array![leaf_class.class_hash.into()]),
         // execute_after_upgrade(data: Array<felt252>): length-prefixed
-        self_call(acc, selector!("execute_after_upgrade"), array![5, root(@t), HEIGHT.into(), PUB_SEED, 0, 0]),
+        self_call(
+            acc,
+            selector!("execute_after_upgrade"),
+            array![5, root(@t), HEIGHT.into(), PUB_SEED, 0, 0]
+        ),
     ];
     send_raw(acc, 'migrate', ecdsa('migrate').span(), calls).unwrap();
     let s = as_setup(acc, tok);
@@ -88,7 +101,8 @@ fn classic_account_upgrades_through_the_after_upgrade_hook() {
 
 #[test]
 fn a_failed_initialization_rolls_back_the_upgrade() {
-    // Upgrading without a valid signer would leave the account unusable, so the whole batch must revert.
+    // Upgrading without a valid signer would leave the account unusable, so the whole batch must
+    // revert.
     let (acc, _) = classic();
     let leaf_class = account_class();
     let calls = array![
@@ -110,9 +124,21 @@ fn initialization_only_once_and_only_by_the_account() {
         Result::Ok(_) => panic!("stranger initialized"),
         Result::Err(e) => assert_eq!(*e.at(0), 'Leaf: only the account'),
     }
-    let r = send(s.account, @s.tree, 0, 'again', array![self_call(s.account, selector!("initialize_leaf"), array![1, 4, 1, 0, 0])]);
+    let r = send(
+        s.account,
+        @s.tree,
+        0,
+        'again',
+        array![self_call(s.account, selector!("initialize_leaf"), array![1, 4, 1, 0, 0])],
+    );
     assert_eq!(first_error(r), 'Leaf: already initialized');
-    let r = send(s.account, @s.tree, 1, 'hook', array![self_call(s.account, selector!("execute_after_upgrade"), array![5, 1, 4, 1, 0, 0])]);
+    let r = send(
+        s.account,
+        @s.tree,
+        1,
+        'hook',
+        array![self_call(s.account, selector!("execute_after_upgrade"), array![5, 1, 4, 1, 0, 0])],
+    );
     assert_eq!(first_error(r), 'Leaf: already initialized');
 }
 
@@ -120,7 +146,9 @@ fn initialization_only_once_and_only_by_the_account() {
 fn leaf_account_upgrade_runs_after_the_delay() {
     let s = setup_with(DELAY);
     let class = account_class();
-    let calls: Array<Call> = array![self_call(s.account, selector!("upgrade"), array![class.class_hash.into()])];
+    let calls: Array<Call> = array![
+        self_call(s.account, selector!("upgrade"), array![class.class_hash.into()])
+    ];
     send(s.account, @s.tree, 0, 'upgrade', calls.clone()).unwrap();
     start_cheat_block_timestamp_global(T0 + DELAY);
     leaf_acc(@s).execute_queued(0, calls);

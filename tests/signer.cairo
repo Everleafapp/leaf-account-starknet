@@ -1,5 +1,6 @@
-//! A test-only signer: one-time keys from a test seed, the whole tree, and signatures in the account's layout
-//! [leaf, sig_0 .. sig_65, path_0 .. path_(h-1)]. The real signer (with its own key derivation) is in `signer/`.
+//! A test-only signer: one-time keys from a test seed, the whole tree, and signatures in the
+//! account's layout [leaf, sig_0 .. sig_65, path_0 .. path_(h-1)]. The real signer (with its own
+//! key derivation) is in `signer/`.
 
 use core::poseidon::poseidon_hash_span;
 use leaf_account::wots::{ADRS_CHAIN, LEN, W, chain, compress_leaf, digits, pow2, tree_node, tweak};

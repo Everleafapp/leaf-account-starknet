@@ -1,12 +1,18 @@
-//! Test only: a minimal ERC-20 for the account tests and the devnet measurements. Not for deployment.
+//! Test only: a minimal ERC-20 for the account tests and the devnet measurements. Not for
+//! deployment.
 
 #[starknet::interface]
 pub trait IMockToken<TState> {
     fn balance_of(self: @TState, account: starknet::ContractAddress) -> u256;
-    fn allowance(self: @TState, owner: starknet::ContractAddress, spender: starknet::ContractAddress) -> u256;
+    fn allowance(
+        self: @TState, owner: starknet::ContractAddress, spender: starknet::ContractAddress,
+    ) -> u256;
     fn transfer(ref self: TState, recipient: starknet::ContractAddress, amount: u256) -> bool;
     fn transfer_from(
-        ref self: TState, sender: starknet::ContractAddress, recipient: starknet::ContractAddress, amount: u256,
+        ref self: TState,
+        sender: starknet::ContractAddress,
+        recipient: starknet::ContractAddress,
+        amount: u256,
     ) -> bool;
     fn approve(ref self: TState, spender: starknet::ContractAddress, amount: u256) -> bool;
     fn mint(ref self: TState, to: starknet::ContractAddress, amount: u256);
@@ -29,7 +35,9 @@ pub mod MockToken {
             self.balances.read(account)
         }
 
-        fn allowance(self: @ContractState, owner: ContractAddress, spender: ContractAddress) -> u256 {
+        fn allowance(
+            self: @ContractState, owner: ContractAddress, spender: ContractAddress,
+        ) -> u256 {
             self.allowances.read((owner, spender))
         }
 
@@ -39,7 +47,10 @@ pub mod MockToken {
         }
 
         fn transfer_from(
-            ref self: ContractState, sender: ContractAddress, recipient: ContractAddress, amount: u256,
+            ref self: ContractState,
+            sender: ContractAddress,
+            recipient: ContractAddress,
+            amount: u256,
         ) -> bool {
             let caller = get_caller_address();
             let a = self.allowances.read((sender, caller));
@@ -61,7 +72,9 @@ pub mod MockToken {
 
     #[generate_trait]
     impl InternalImpl of InternalTrait {
-        fn _move(ref self: ContractState, from: ContractAddress, to: ContractAddress, amount: u256) {
+        fn _move(
+            ref self: ContractState, from: ContractAddress, to: ContractAddress, amount: u256,
+        ) {
             let b = self.balances.read(from);
             assert(b >= amount, 'balance');
             self.balances.write(from, b - amount);

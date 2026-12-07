@@ -59,9 +59,13 @@ fn sign_and_verify_every_leaf() {
 fn signature_recovers_the_leaf() {
     let t = build(SEED, PUB_SEED, 3, 4);
     let sig = wots_sign(@t, 5, 0x1234);
-    assert_eq!(leaf_from_signature(sig.span(), 0x1234, PUB_SEED, 3, 5), leaf_pk(SEED, PUB_SEED, 3, 5));
+    assert_eq!(
+        leaf_from_signature(sig.span(), 0x1234, PUB_SEED, 3, 5), leaf_pk(SEED, PUB_SEED, 3, 5)
+    );
     let path = auth_path(@t, 5);
-    assert_eq!(root_from_path(leaf_pk(SEED, PUB_SEED, 3, 5), 5, path.span(), PUB_SEED, 3), root(@t));
+    assert_eq!(
+        root_from_path(leaf_pk(SEED, PUB_SEED, 3, 5), 5, path.span(), PUB_SEED, 3), root(@t)
+    );
 }
 
 #[test]
@@ -142,8 +146,8 @@ fn rejects_bad_lengths_and_out_of_range_leaf() {
 
 #[test]
 fn checksum_blocks_forward_forgery() {
-    // Walking every chain one step further signs a digest with each digit + 1, but the checksum then needs a
-    // chain to go backwards: the result does not verify for that digest.
+    // Walking every chain one step further signs a digest with each digit + 1, but the checksum
+    // then needs a chain to go backwards: the result does not verify for that digest.
     let t = build(SEED, PUB_SEED, 0, 4);
     let digest: felt252 = 0x111111111111111111111111111111111111111111111111111111111111111;
     let sig = wots_sign(@t, 0, digest);
@@ -170,7 +174,8 @@ fn chain_step_is_starknet_poseidon_hash() {
     // One chain step is poseidon_hash(x, tweak) = hades_permutation(x, tweak, 2).0
     let base = leaf_account::wots::tweak(PUB_SEED, 0, 3, 5, 7, 0);
     let expected = core::poseidon::poseidon_hash_span(array![0x1234, base + 2].span());
-    // poseidon_hash_span of two elements pads with 1 and is not the two-to-one hash; check against Hades directly.
+    // poseidon_hash_span of two elements pads with 1 and is not the two-to-one hash; check against
+    // Hades directly.
     let (h, _, _) = core::poseidon::hades_permutation(0x1234, base + 2, 2);
     assert_eq!(leaf_account::wots::chain(0x1234, 2, 1, base), h);
     assert_ne!(h, expected);

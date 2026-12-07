@@ -1,8 +1,11 @@
-//! Cost of one verification, for the gas notes: run `snforge test bench_` and subtract the baseline's L2 gas from
-//! each verify test's L2 gas. The signatures are the TypeScript vectors (height 4).
+//! Cost of one verification, for the gas notes: run `snforge test bench_` and subtract the
+//! baseline's L2 gas from each verify test's L2 gas. The signatures are the TypeScript vectors
+//! (height 4).
 
 use leaf_account::wots::{LEN, root_from_path, verify};
-use crate::test_vectors::{PUB_SEED, ROOT_E0, TX_HASH, sig_e0_leaf0_zero, sig_e0_leaf3_tx, sig_e0_leaf7_max};
+use crate::test_vectors::{
+    PUB_SEED, ROOT_E0, TX_HASH, sig_e0_leaf0_zero, sig_e0_leaf3_tx, sig_e0_leaf7_max,
+};
 
 #[test]
 fn bench_baseline_load_signature() {
@@ -16,7 +19,8 @@ fn bench_verify_tx_hash() {
     assert!(verify(s.slice(1, LEN), TX_HASH, 3, s.slice(1 + LEN, 4), ROOT_E0, PUB_SEED, 0));
 }
 
-/// Digest 0: every message chain is walked all 15 steps, the checksum chains only 3 + 0 + 1 (the most work).
+/// Digest 0: every message chain is walked all 15 steps, the checksum chains only 3 + 0 + 1 (the
+/// most work).
 #[test]
 fn bench_verify_most_work() {
     let s = sig_e0_leaf0_zero().span();

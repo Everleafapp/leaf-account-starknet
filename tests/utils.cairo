@@ -1,11 +1,12 @@
 use leaf_account::interface::{
-    ILeafAccountDispatcher, ILeafAccountSafeDispatcher, ISRC6Dispatcher, ISRC6SafeDispatcher, ISRC6SafeDispatcherTrait,
+    ILeafAccountDispatcher, ILeafAccountSafeDispatcher, ISRC6Dispatcher, ISRC6SafeDispatcher,
+    ISRC6SafeDispatcherTrait,
 };
 use leaf_account::mocks::token::{IMockTokenDispatcher, IMockTokenDispatcherTrait};
 use snforge_std::{
     CheatSpan, ContractClass, ContractClassTrait, DeclareResultTrait, cheat_caller_address, declare,
-    start_cheat_block_timestamp_global, start_cheat_signature, start_cheat_transaction_hash, stop_cheat_signature,
-    stop_cheat_transaction_hash,
+    start_cheat_block_timestamp_global, start_cheat_signature, start_cheat_transaction_hash,
+    stop_cheat_signature, stop_cheat_transaction_hash,
 };
 use starknet::account::Call;
 use starknet::{ContractAddress, SyscallResult};
@@ -56,8 +57,8 @@ pub fn ctor_args(root: felt252, guardian: ContractAddress, delay: u64) -> Array<
     array![root, HEIGHT.into(), PUB_SEED, guardian.into(), delay.into()]
 }
 
-/// A leaf account with a 4-high tree (15 transaction leaves, 1 message leaf), a guardian, a one-hour delay, and
-/// 1,000 test tokens.
+/// A leaf account with a 4-high tree (15 transaction leaves, 1 message leaf), a guardian, a
+/// one-hour delay, and 1,000 test tokens.
 pub fn setup_with(delay: u64) -> Setup {
     start_cheat_block_timestamp_global(T0);
     let tree = tree0();
@@ -103,8 +104,8 @@ pub fn self_call(account: ContractAddress, selector: felt252, calldata: Array<fe
     Call { to: account, selector, calldata: calldata.span() }
 }
 
-/// Run one transaction the way the protocol does: __validate__ then __execute__, from caller 0, with the given
-/// transaction hash and signature. Returns the first error, if any.
+/// Run one transaction the way the protocol does: __validate__ then __execute__, from caller 0,
+/// with the given transaction hash and signature. Returns the first error, if any.
 #[feature("safe_dispatcher")]
 pub fn send_raw(
     account: ContractAddress, tx_hash: felt252, signature: Span<felt252>, calls: Array<Call>,
@@ -113,7 +114,8 @@ pub fn send_raw(
     start_cheat_transaction_hash(account, tx_hash);
     start_cheat_signature(account, signature);
     let v = a.__validate__(calls.clone());
-    // Caller 0 for the __execute__ entry only, so the account's calls to itself keep their real caller.
+    // Caller 0 for the __execute__ entry only, so the account's calls to itself keep their real
+    // caller.
     let r = match v {
         Result::Ok(_) => {
             cheat_caller_address(account, zero(), CheatSpan::TargetCalls(1));
