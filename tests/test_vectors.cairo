@@ -482,3 +482,34 @@ fn ts_hash_calls_matches() {
         hash_calls(calls.span()), 0x27ee010e9a3aed42bcc267b07ff50cdb173155fd2f6268321f631d8697c94a7
     );
 }
+
+#[test]
+fn ts_outside_execution_hash_matches() {
+    let calls = array![
+        Call {
+            to: 0x1234.try_into().unwrap(),
+            selector: selector!("set_delay"),
+            calldata: array![0].span()
+        },
+        Call {
+            to: 0x5678.try_into().unwrap(),
+            selector: selector!("transfer"),
+            calldata: array![0x99, 0x64, 0].span()
+        },
+    ];
+    let oe = leaf_account::interface::OutsideExecution {
+        caller: 'ANY_CALLER'.try_into().unwrap(),
+        nonce: 0x6e6f6e6365,
+        execute_after: 1800000000,
+        execute_before: 1800003600,
+        calls: calls.span(),
+    };
+    let account: starknet::ContractAddress =
+        0xababababababababababababababababababababababababababababababab
+        .try_into()
+        .unwrap();
+    assert_eq!(
+        leaf_account::account::LeafAccount::outside_hash(@oe, account, 'SN_SEPOLIA'),
+        0x2fc556b430fbb03ad6ce033dcd7d108eef32b90484dd51596eeb3219fbf541e
+    );
+}

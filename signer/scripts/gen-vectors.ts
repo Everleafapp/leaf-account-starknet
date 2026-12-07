@@ -9,6 +9,7 @@ import { LeafKeys } from "../src/signer.js";
 import { P } from "../src/poseidon.js";
 import { buildTree, rootOf } from "../src/tree.js";
 import { hashCalls } from "../src/account.js";
+import { outsideExecutionHash } from "../src/outside.js";
 
 const SEED = "0x" + "22".repeat(32);
 const hex = (x: bigint) => "0x" + x.toString(16);
@@ -90,6 +91,25 @@ fn ts_hash_calls_matches() {
         Call { to: 0x5678.try_into().unwrap(), selector: selector!("transfer"), calldata: array![0x99, 0x64, 0].span() },
     ];
     assert_eq!(hash_calls(calls.span()), ${hex(hashCalls(calls))});
+}
+`;
+// SNIP-9 v2: the outside-execution hash as starknet.js computes it (typedData.getMessageHash on
+// outsideExecution.getTypedData), for a fixed account on SN_SEPOLIA.
+const OE_ACCOUNT = "0x" + "ab".repeat(31);
+const OE = { caller: "0x414e595f43414c4c4552", nonce: 0x6e6f6e6365n, executeAfter: 1_800_000_000, executeBefore: 1_800_003_600 };
+const OE_CHAIN = "0x534e5f5345504f4c4941"; // 'SN_SEPOLIA'
+out += `
+#[test]
+fn ts_outside_execution_hash_matches() {
+    let calls = array![
+        Call { to: 0x1234.try_into().unwrap(), selector: selector!("set_delay"), calldata: array![0].span() },
+        Call { to: 0x5678.try_into().unwrap(), selector: selector!("transfer"), calldata: array![0x99, 0x64, 0].span() },
+    ];
+    let oe = leaf_account::interface::OutsideExecution {
+        caller: 'ANY_CALLER'.try_into().unwrap(), nonce: ${hex(BigInt(OE.nonce))}, execute_after: ${OE.executeAfter}, execute_before: ${OE.executeBefore}, calls: calls.span(),
+    };
+    let account: starknet::ContractAddress = ${OE_ACCOUNT}.try_into().unwrap();
+    assert_eq!(leaf_account::account::LeafAccount::outside_hash(@oe, account, 'SN_SEPOLIA'), ${hex(outsideExecutionHash(OE_CHAIN, OE_ACCOUNT, OE, calls))});
 }
 `;
 writeFileSync(new URL("../../../tests/test_vectors.cairo", import.meta.url), out);
